@@ -1,30 +1,23 @@
 # Note Cine
 
-Projeto Integrador SENAI 2026 — plataforma para descobrir, avaliar e organizar filmes, séries e animes.
-
-## Funcionalidades
-
-- Cadastro e autenticação de usuários.
-- Catálogo e pesquisa de títulos utilizando a API do TMDB.
-- Detalhes de produções, elenco, notas e críticas.
-- Favoritos, coleções e personagens favoritos no perfil.
-- Personalização do perfil e temas claro e escuro.
-- Área administrativa.
-
-## Tecnologias
-
-HTML, CSS, JavaScript, PHP, MySQL/MariaDB e API do TMDB.
+Projeto Integrador SENAI 2026. Plataforma de descoberta, avaliação e organização de filmes, séries e animes.
 
 ## Instalação local
 
-1. Coloque a pasta do projeto em `htdocs` do XAMPP.
+1. Coloque o projeto em `htdocs/Note-Cine` no XAMPP.
 2. Inicie Apache e MySQL.
-3. Crie o banco `filmezim` no phpMyAdmin e importe `db/filmezim.sql` (estrutura sem dados pessoais).
-4. Copie `js/config.local.example.js` para `js/config.local.js` e configure sua própria chave de API do TMDB.
-5. Abra o projeto em `http://localhost/Note-Cine/` e cadastre uma conta de teste.
+3. Crie o banco `filmezim` e importe `db/filmezim.sql` pelo phpMyAdmin. O arquivo contém apenas a estrutura, sem contas reais.
+4. Copie `js/config.local.example.js` para `js/config.local.js` e informe sua chave TMDB. Ela será usada pelo navegador; não use credenciais privadas de servidor.
+5. Acesse `http://localhost/Note-Cine/` e cadastre uma conta.
 
-A configuração padrão utiliza o banco local `filmezim`. Não publique credenciais, dados reais de usuários ou arquivos de configuração local.
+## Tecnologias
 
-## Status
+HTML, CSS, JavaScript, PHP, MySQL/MariaDB e API TMDB.
 
-Documentação inicial publicada. O código atualizado será adicionado em seguida pelo responsável pelo projeto.
+## Funcionalidades
+
+Cadastro e login, catálogo, busca, detalhes, avaliações, críticas, favoritos, perfil, personagens favoritos, temas e administração.
+
+## Documentação
+
+Consulte `README_FINAL.md`, `PROJETO_FINAL_RELATORIO.md` e `TESTING_SUITE.md`.

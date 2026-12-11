@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil do Artista — Note Cine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-left">
+            <button type="button" class="nav-back" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+            <a href="index.html" class="brand"><i class="fa-solid fa-clapperboard"></i> Note <em>Cine</em></a>
+        </div>
+        <div class="header-right">
+            <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Alternar modo claro/escuro"><i class="fa-solid fa-moon"></i></button>
+            <a href="favoritos.html" class="btn-ghost"><i class="fa-solid fa-bookmark"></i> Favoritos</a>
+            <a href="perfil.html" class="user-btn" id="user-avatar-btn" title="Perfil">U</a>
+        </div>
+    </header>
+
+    <div class="actor-page-container container-narrow">
+        <!-- Loading State -->
+        <div id="actor-loading" class="actor-loading-state">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <p>Carregando informações do artista...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="actor-error" class="actor-error-state" style="display:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <h2>Artista não encontrado</h2>
+            <p>Não foi possível carregar as informações deste ator ou atriz.</p>
+            <a href="index.html" class="btn-primary" style="margin-top:16px;display:inline-flex;">Voltar ao Início</a>
+        </div>
+
+        <!-- Main Layout (Sidebar Esquerda + Conteúdo Principal Direita) -->
+        <div class="actor-layout" id="actor-layout" style="display:none;">
+            <!-- SIDEBAR: Foto e Informações Pessoais -->
+            <aside class="actor-sidebar">
+                <div class="actor-photo-frame">
+                    <img src="" alt="" id="actor-profile-img" class="actor-profile-img">
+                </div>
+
+                <div class="actor-social-links" id="actor-socials">
+                    <!-- Redes sociais renderizadas dinamicamente -->
+                </div>
+
+                <div class="actor-personal-info-card">
+                    <h3 class="actor-side-heading"><i class="fa-solid fa-circle-info"></i> Informações Pessoais</h3>
+                    
+                    <div class="actor-info-item" id="info-known-for">
+                        <span class="actor-info-label">Conhecido(a) por</span>
+                        <span class="actor-info-val" id="val-known-for">Atuação</span>
+                    </div>
+
+                    <div class="actor-info-item" id="info-credits-count">
+                        <span class="actor-info-label">Total de participações</span>
+                        <span class="actor-info-val" id="val-credits-count">—</span>
+                    </div>
+
+                    <div class="actor-info-item" id="info-gender" style="display:none;">
+                        <span class="actor-info-label">Gênero</span>
+                        <span class="actor-info-val" id="val-gender">—</span>
+                    </div>
+
+                    <div class="actor-info-item" id="info-birthday" style="display:none;">
+                        <span class="actor-info-label">Nascimento</span>
+                        <span class="actor-info-val" id="val-birthday">—</span>
+                    </div>
+
+                    <div class="actor-info-item" id="info-deathday" style="display:none;">
+                        <span class="actor-info-label">Falecimento</span>
+                        <span class="actor-info-val" id="val-deathday">—</span>
+                    </div>
+
+                    <div class="actor-info-item" id="info-place-birth" style="display:none;">
+                        <span class="actor-info-label">Local de nascimento</span>
+                        <span class="actor-info-val" id="val-place-birth">—</span>
+                    </div>
+
+                    <div class="actor-info-item" id="info-aliases" style="display:none;">
+                        <span class="actor-info-label">Também conhecido(a) como</span>
+                        <div class="actor-aliases-list" id="val-aliases"></div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CONTEÚDO PRINCIPAL: Nome, Biografia, Conhecido por e Filmografia -->
+            <main class="actor-main-content">
+                <div class="actor-header-box">
+                    <h1 class="actor-name-title" id="actor-name">Carregando…</h1>
+                    <div class="actor-quick-tags" id="actor-quick-tags"></div>
+                </div>
+
+                <!-- Seção Biografia -->
+                <section class="actor-bio-section">
+                    <h2 class="actor-section-title"><i class="fa-solid fa-book-open"></i> Biografia</h2>
+                    <div class="actor-bio-text" id="actor-biography"></div>
+                    <button type="button" class="btn-bio-expand" id="btn-bio-expand" onclick="toggleBioExpand()" style="display:none;">
+                        <span id="bio-expand-label">Ler mais</span> <i class="fa-solid fa-chevron-down" id="bio-expand-icon"></i>
+                    </button>
+                </section>
+
+                <!-- Seção Conhecido(a) Por (Cards com Pôsteres) -->
+                <section class="actor-known-for-section" id="actor-known-for-section">
+                    <h2 class="actor-section-title"><i class="fa-solid fa-star"></i> Conhecido(a) por</h2>
+                    <div class="actor-known-scroller" id="actor-known-grid"></div>
+                </section>
+
+                <!-- Seção Filmografia Completa (Tabela/Linha do Tempo com Filtros) -->
+                <section class="actor-filmography-section">
+                    <div class="filmography-header">
+                        <h2 class="actor-section-title" style="margin-bottom:0;"><i class="fa-solid fa-film"></i> Filmografia</h2>
+                        <div class="filmography-filter-tabs">
+                            <button type="button" class="film-tab-btn active" data-filter="all" onclick="filterFilmography('all', this)">Todos</button>
+                            <button type="button" class="film-tab-btn" data-filter="movie" onclick="filterFilmography('movie', this)">Filmes</button>
+                            <button type="button" class="film-tab-btn" data-filter="tv" onclick="filterFilmography('tv', this)">Séries</button>
+                        </div>
+                    </div>
+                    <div class="filmography-list-card" id="filmography-list"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Note Cine — Dados fornecidos por The Movie Database (TMDB).</p>
+    </footer>
+
+    <!-- Scripts necessários do Note Cine -->
+    <script src="js/config.local.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
+    <script>
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function esc(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function posterUrl(path, size = 'w342') {
+            if (!path) {
+                return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="342" height="513" viewBox="0 0 342 513" fill="%23121826"><rect width="342" height="513" fill="%23121826"/><path d="M171 220a40 40 0 1 0 0-80 40 40 0 0 0 0 80zm0 25c-45 0-75 25-75 52v20h150v-20c0-27-30-52-75-52z" fill="%238c94a3"/></svg>';
+            }
+            return `https://image.tmdb.org/t/p/${size}${path}`;
+        }
+
+        async function tmdbFetch(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Falha na API: ' + res.status);
+            return res.json();
+        }
+
+        function buildUrl(endpoint, params = {}) {
+            const url = new URL(`${CINEAURA.BASE_URL}${endpoint}`);
+            url.searchParams.set('api_key', CINEAURA.API_KEY);
+            url.searchParams.set('language', CINEAURA.LANG);
+            Object.entries(params).forEach(([k, v]) => {
+                if (v !== undefined && v !== null && v !== '') {
+                    url.searchParams.set(k, v);
+                }
+            });
+            return url.toString();
+        }
+
+        let allCastCredits = [];
+        let isBioExpanded = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const authUser = requireAuth();
+            if (!authUser) return;
+            const user = getSessionUser();
+            const avatarBtn = document.getElementById('user-avatar-btn');
+            if (avatarBtn) {
+                if (user && user.username) {
+                    avatarBtn.textContent = user.username.charAt(0).toUpperCase();
+                }
+                const savedAvatar = localStorage.getItem('cineaura_avatar') || (user && user.avatar);
+                if (savedAvatar) {
+                    avatarBtn.textContent = '';
+                    avatarBtn.style.backgroundImage = `url(${savedAvatar})`;
+                    avatarBtn.style.backgroundSize = 'cover';
+                    avatarBtn.style.backgroundPosition = 'center';
+                }
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const personId = params.get('id');
+            if (!personId) {
+                showError();
+                return;
+            }
+
+            loadActorProfile(personId);
+        });
+
+        async function loadActorProfile(personId) {
+            const loadingEl = document.getElementById('actor-loading');
+            const layoutEl = document.getElementById('actor-layout');
+            const errorEl = document.getElementById('actor-error');
+
+            try {
+                // Busca detalhes em português
+                let data = await tmdbFetch(buildUrl(`/person/${personId}`, {
+                    append_to_response: 'combined_credits,external_ids'
+                }));
+
+                // Fallback para biografia em inglês caso em pt-BR venha vazia
+                if (!data.biography || !data.biography.trim()) {
+                    try {
+                        const enData = await tmdbFetch(buildUrl(`/person/${personId}`, { language: 'en-US' }));
+                        if (enData.biography && enData.biography.trim()) {
+                            data.biography = enData.biography;
+                        }
+                    } catch (_) {}
+                }
+
+                document.title = `${data.name} — Note Cine`;
+
+                // Renderiza perfil
+                renderActorSidebar(data);
+                renderActorMain(data);
+
+                loadingEl.style.display = 'none';
+                layoutEl.style.display = '';
+            } catch (err) {
+                console.error('Erro ao carregar dados do ator:', err);
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        function renderActorSidebar(data) {
+            const photoEl = document.getElementById('actor-profile-img');
+            photoEl.src = posterUrl(data.profile_path, 'h632');
+            photoEl.alt = data.name;
+
+            // Redes sociais / Links externos
+            const socialsEl = document.getElementById('actor-socials');
+            const ext = data.external_ids || {};
+            const socialLinks = [];
+
+            if (ext.instagram_id) {
+                socialLinks.push(`<a href="https://instagram.com/${esc(ext.instagram_id)}" target="_blank" rel="noopener" class="social-icon-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>`);
+            }
+            if (ext.twitter_id) {
+                socialLinks.push(`<a href="https://twitter.com/${esc(ext.twitter_id)}" target="_blank" rel="noopener" class="social-icon-btn" title="Twitter / X"><i class="fa-brands fa-x-twitter"></i></a>`);
+            }
+            if (ext.facebook_id) {
+                socialLinks.push(`<a href="https://facebook.com/${esc(ext.facebook_id)}" target="_blank" rel="noopener" class="social-icon-btn" title="Facebook"><i class="fa-brands fa-facebook"></i></a>`);
+            }
+            if (ext.tiktok_id) {
+                socialLinks.push(`<a href="https://tiktok.com/@${esc(ext.tiktok_id)}" target="_blank" rel="noopener" class="social-icon-btn" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>`);
+            }
+            if (ext.imdb_id) {
+                socialLinks.push(`<a href="https://www.imdb.com/name/${esc(ext.imdb_id)}" target="_blank" rel="noopener" class="social-icon-btn" title="IMDb"><i class="fa-brands fa-imdb"></i></a>`);
+            }
+            if (data.homepage) {
+                socialLinks.push(`<a href="${esc(data.homepage)}" target="_blank" rel="noopener" class="social-icon-btn" title="Website oficial"><i class="fa-solid fa-globe"></i></a>`);
+            }
+
+            socialsEl.innerHTML = socialLinks.join('');
+
+            // Departamento
+            const deptMap = {
+                'Acting': 'Atuação',
+                'Directing': 'Direção',
+                'Production': 'Produção',
+                'Writing': 'Roteiro',
+                'Sound': 'Som / Trilha Sonora',
+                'Camera': 'Câmera / Fotografia'
+            };
+            document.getElementById('val-known-for').textContent = deptMap[data.known_for_department] || data.known_for_department || 'Atuação';
+
+            // Contagem de participações
+            const castItems = data.combined_credits?.cast || [];
+            allCastCredits = castItems;
+            document.getElementById('val-credits-count').textContent = `${castItems.length} trabalhos`;
+
+            // Gênero
+            const genderEl = document.getElementById('info-gender');
+            if (data.gender === 1 || data.gender === 2) {
+                genderEl.style.display = '';
+                document.getElementById('val-gender').textContent = data.gender === 1 ? 'Feminino' : 'Masculino';
+            }
+
+            // Nascimento / Idade
+            const bdayEl = document.getElementById('info-birthday');
+            if (data.birthday) {
+                bdayEl.style.display = '';
+                const bDate = new Date(data.birthday + 'T00:00:00');
+                const bdayFormatted = bDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+                
+                let ageStr = '';
+                if (!data.deathday) {
+                    const diffMs = Date.now() - bDate.getTime();
+                    const age = Math.floor(diffMs / (365.25 * 24 * 60 * 60 * 1000));
+                    if (!Number.isNaN(age) && age > 0) {
+                        ageStr = ` (${age} anos)`;
+                    }
+                }
+                document.getElementById('val-birthday').textContent = `${bdayFormatted}${ageStr}`;
+            }
+
+            // Falecimento
+            const ddayEl = document.getElementById('info-deathday');
+            if (data.deathday) {
+                ddayEl.style.display = '';
+                const dDate = new Date(data.deathday + 'T00:00:00');
+                const ddayFormatted = dDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+                document.getElementById('val-deathday').textContent = ddayFormatted;
+            }
+
+            // Local de nascimento
+            const placeEl = document.getElementById('info-place-birth');
+            if (data.place_of_birth) {
+                placeEl.style.display = '';
+                document.getElementById('val-place-birth').textContent = data.place_of_birth;
+            }
+
+            // Apelidos / Nomes alternativos
+            const aliases = data.also_known_as || [];
+            const aliasesEl = document.getElementById('info-aliases');
+            if (aliases.length > 0) {
+                aliasesEl.style.display = '';
+                document.getElementById('val-aliases').innerHTML = aliases.slice(0, 5).map(a =>
+                    `<span class="alias-pill">${esc(a)}</span>`
+                ).join('');
+            }
+        }
+
+        function renderActorMain(data) {
+            document.getElementById('actor-name').textContent = data.name;
+
+            // Tags rápidas no header
+            const tagsEl = document.getElementById('actor-quick-tags');
+            const tags = [];
+            if (data.known_for_department) tags.push(`<span><i class="fa-solid fa-film"></i> ${esc(data.known_for_department)}</span>`);
+            if (data.place_of_birth) tags.push(`<span><i class="fa-solid fa-location-dot"></i> ${esc(data.place_of_birth)}</span>`);
+            tagsEl.innerHTML = tags.join('');
+
+            // Biografia
+            const bioEl = document.getElementById('actor-biography');
+            const bioExpandBtn = document.getElementById('btn-bio-expand');
+            const bioText = data.biography ? data.biography.trim() : '';
+
+            if (bioText) {
+                // Converte quebras de linha em parágrafos
+                const paragraphs = bioText.split(/\n\n+/).filter(p => p.trim());
+                bioEl.innerHTML = paragraphs.map(p => `<p>${esc(p)}</p>`).join('');
+                
+                // Se a bio for longa, ativa botão de expandir
+                if (bioText.length > 450) {
+                    bioEl.classList.add('is-collapsed');
+                    bioExpandBtn.style.display = 'inline-flex';
+                }
+            } else {
+                bioEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);font-style:italic;">Não temos uma biografia cadastrada para este(a) artista no momento.</p>';
+            }
+
+            // Seção "Conhecido(a) por"
+            renderKnownFor(allCastCredits);
+
+            // Filmografia Completa
+            renderFilmography(allCastCredits, 'all');
+        }
+
+        function toggleBioExpand() {
+            const bioEl = document.getElementById('actor-biography');
+            const label = document.getElementById('bio-expand-label');
+            const icon = document.getElementById('bio-expand-icon');
+
+            isBioExpanded = !isBioExpanded;
+            if (isBioExpanded) {
+                bioEl.classList.remove('is-collapsed');
+                label.textContent = 'Ler menos';
+                icon.className = 'fa-solid fa-chevron-up';
+            } else {
+                bioEl.classList.add('is-collapsed');
+                label.textContent = 'Ler mais';
+                icon.className = 'fa-solid fa-chevron-down';
+                bioEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function renderKnownFor(credits) {
+            const grid = document.getElementById('actor-known-grid');
+            if (!credits || credits.length === 0) {
+                document.getElementById('actor-known-for-section').style.display = 'none';
+                return;
+            }
+
+            // Ordena os trabalhos por popularidade ou contagem de votos para escolher os mais marcantes
+            const topCredits = [...credits]
+                .filter(item => item.poster_path)
+                .sort((a, b) => (b.vote_count * 0.4 + b.popularity * 0.6) - (a.vote_count * 0.4 + a.popularity * 0.6))
+                .slice(0, 10);
+
+            if (topCredits.length === 0) {
+                document.getElementById('actor-known-for-section').style.display = 'none';
+                return;
+            }
+
+            grid.innerHTML = topCredits.map(item => {
+                const title = item.title || item.name || 'Sem título';
+                const poster = posterUrl(item.poster_path, 'w342');
+                const releaseYear = (item.release_date || item.first_air_date || '').substring(0, 4) || '—';
+                const score = item.vote_average ? item.vote_average.toFixed(1) : null;
+                const mediaType = item.media_type === 'tv' ? 'tv' : 'movie';
+
+                return `
+                    <div class="known-card" onclick="goToTitle('${item.id}', '${mediaType}')" title="${esc(title)}">
+                        <div class="known-poster-wrap">
+                            <img src="${poster}" alt="${esc(title)}" loading="lazy">
+                            ${score ? `<span class="known-rating"><i class="fa-solid fa-star"></i> ${score}</span>` : ''}
+                        </div>
+                        <div class="known-meta">
+                            <strong class="known-title">${esc(title)}</strong>
+                            <span class="known-char">${esc(item.character || (mediaType === 'tv' ? 'Série' : 'Filme'))}</span>
+                            <span class="known-year">${releaseYear} &bull; ${mediaType === 'tv' ? 'Série' : 'Filme'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterFilmography(filterType, btn) {
+            document.querySelectorAll('.film-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderFilmography(allCastCredits, filterType);
+        }
+
+        function renderFilmography(credits, filterType = 'all') {
+            const listEl = document.getElementById('filmography-list');
+            if (!credits || credits.length === 0) {
+                listEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:20px;text-align:center;">Nenhum trabalho registrado na filmografia.</p>';
+                return;
+            }
+
+            let filtered = credits;
+            if (filterType === 'movie') {
+                filtered = credits.filter(c => c.media_type === 'movie');
+            } else if (filterType === 'tv') {
+                filtered = credits.filter(c => c.media_type === 'tv');
+            }
+
+            // Ordena do mais recente ao mais antigo (sem ano vai para o final)
+            filtered = [...filtered].sort((a, b) => {
+                const dateA = a.release_date || a.first_air_date || '';
+                const dateB = b.release_date || b.first_air_date || '';
+                if (!dateA && !dateB) return 0;
+                if (!dateA) return 1;
+                if (!dateB) return -1;
+                return dateB.localeCompare(dateA);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:20px;text-align:center;">Nenhum título encontrado nesta categoria.</p>';
+                return;
+            }
+
+            // Renderiza linhas da filmografia
+            listEl.innerHTML = filtered.map(item => {
+                const title = item.title || item.name || 'Sem título';
+                const dateStr = item.release_date || item.first_air_date || '';
+                const year = dateStr ? dateStr.substring(0, 4) : '—';
+                const char = item.character ? ` como <span class="film-char-name">${esc(item.character)}</span>` : '';
+                const epCountStr = item.episode_count ? ` <span class="film-ep-count">(${item.episode_count} ep${item.episode_count > 1 ? 's' : ''})</span>` : '';
+                const mediaType = item.media_type === 'tv' ? 'tv' : 'movie';
+                const typeBadge = mediaType === 'tv'
+                    ? '<span class="film-type-tag film-type-tv">Série</span>'
+                    : '<span class="film-type-tag film-type-movie">Filme</span>';
+
+                return `
+                    <div class="film-row-item" onclick="goToTitle('${item.id}', '${mediaType}')">
+                        <span class="film-year">${year}</span>
+                        <div class="film-dot"></div>
+                        <div class="film-details">
+                            <div class="film-title-line">
+                                <strong class="film-title">${esc(title)}</strong>
+                                ${typeBadge}
+                            </div>
+                            <div class="film-role-line">${char}${epCountStr}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right film-arrow"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function goToTitle(id, mediaType) {
+            if (!id) return;
+            window.location.href = `filme.html?id=${encodeURIComponent(id)}&type=${encodeURIComponent(mediaType || 'movie')}`;
+        }
+
+        function showError() {
+            document.getElementById('actor-loading').style.display = 'none';
+            document.getElementById('actor-error').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

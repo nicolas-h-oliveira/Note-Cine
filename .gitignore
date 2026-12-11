@@ -1,0 +1,8 @@
+.env
+.env.*
+js/config.local.js
+/uploads/*
+!/uploads/.gitkeep
+/artifacts/
+*.log
+node_modules/

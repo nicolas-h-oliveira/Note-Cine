@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes — Note Cine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-left">
+            <button type="button" class="nav-back" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+            <a href="index.html" class="brand"><i class="fa-solid fa-clapperboard"></i> Note <em>Cine</em></a>
+        </div>
+        <div class="header-right">
+            <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Alternar modo claro/escuro"><i class="fa-solid fa-moon"></i></button>
+            <a href="favoritos.html" class="btn-ghost"><i class="fa-solid fa-bookmark"></i> Favoritos</a>
+            <a href="perfil.html" class="user-btn" id="user-avatar-btn" title="Perfil">U</a>
+        </div>
+    </header>
+
+    <section class="movie-page-hero" id="movie-hero">
+        <div class="movie-page-inner">
+            <img src="" alt="" class="movie-poster" id="movie-poster" hidden>
+            <div class="movie-main">
+                <h1 id="movie-title">Carregando…</h1>
+                <div class="movie-meta-row" id="movie-meta"></div>
+
+                <p class="hero-desc" id="movie-tagline"></p>
+                <h2 class="section-title" style="font-size:18px;margin-bottom:10px;">Sinopse</h2>
+                <p class="hero-desc" id="movie-overview"></p>
+
+                <div class="movie-actions-row">
+                    <button type="button" class="btn-primary" id="btn-fav"><i class="fa-solid fa-bookmark"></i> Adicionar aos Favoritos</button>
+                    <button type="button" class="btn-secondary" id="btn-profile"><i class="fa-solid fa-bookmark"></i> Adicionar ao Perfil</button>
+                    <button type="button" class="btn-secondary btn-gold" id="btn-review"><i class="fa-solid fa-pen-nib"></i> Escrever Crítica</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="container-narrow">
+        <!-- ========== SEÇÃO DE ELENCO (Cast) ========== -->
+        <section class="cast-section" id="cast-section">
+            <div class="section-head">
+                <h2 class="section-title"><i class="fa-solid fa-users"></i> Elenco</h2>
+                <div class="cast-actions-toolbar" id="cast-toolbar" style="display:none;">
+                    <button type="button" class="btn-cast-view-toggle" id="btn-toggle-all-cast" onclick="toggleAllCast()">
+                        <i class="fa-solid fa-expand"></i> Ver elenco completo (<span id="cast-total-count">0</span>)
+                    </button>
+                </div>
+            </div>
+            <div class="cast-row-wrapper">
+                <div class="cast-row" id="cast-row"></div>
+            </div>
+            <!-- Modal / Drawer de Elenco Completo -->
+            <div class="modal-overlay" id="modal-all-cast" style="display:none;">
+                <div class="modal-content modal-content--wide">
+                    <button type="button" class="btn-close-modal" onclick="closeAllCastModal()"><i class="fa-solid fa-xmark"></i></button>
+                    <div class="modal-header-box">
+                        <h3 style="color:var(--nc-white);font-size:20px;margin-bottom:4px;"><i class="fa-solid fa-users"></i> Elenco Completo</h3>
+                        <p style="color:var(--nc-grey);font-size:13px;" id="all-cast-subtitle">Todos os atores e personagens</p>
+                    </div>
+                    <div class="all-cast-grid" id="all-cast-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== SEÇÃO DE MÍDIA (Vídeos / Imagens) ========== -->
+        <section class="media-section" id="media-section">
+            <h2 class="section-title"><i class="fa-solid fa-photo-film"></i> Mídia</h2>
+            <div class="media-tabs">
+                <button type="button" class="media-tab is-active" data-tab="videos">
+                    <i class="fa-solid fa-play"></i> Vídeos <span class="media-tab-count" id="tab-count-videos">0</span>
+                </button>
+                <button type="button" class="media-tab" data-tab="backdrops">
+                    <i class="fa-solid fa-image"></i> Imagens de fundo <span class="media-tab-count" id="tab-count-backdrops">0</span>
+                </button>
+                <button type="button" class="media-tab" data-tab="posters">
+                    <i class="fa-solid fa-film"></i> Pôsteres <span class="media-tab-count" id="tab-count-posters">0</span>
+                </button>
+            </div>
+            <div class="media-panel media-panel--videos is-active" id="media-panel-videos">
+                <div class="media-player-wrap">
+                    <div class="media-player-main" id="media-player-main">
+                        <div class="player-frame">
+                            <div class="player-placeholder" id="player-placeholder">
+                                <i class="fa-solid fa-circle-play"></i>
+                                <span>Selecione um vídeo para assistir</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="media-video-list" id="media-video-list"></div>
+            </div>
+            <div class="media-panel" id="media-panel-backdrops">
+                <div class="media-gallery" id="media-gallery-backdrops"></div>
+            </div>
+            <div class="media-panel" id="media-panel-posters">
+                <div class="media-gallery media-gallery--posters" id="media-gallery-posters"></div>
+            </div>
+        </section>
+
+        <!-- ========== DETALHES COM SIDEBAR ========== -->
+        <div class="detail-layout" id="detail-layout">
+            <div class="detail-main-col">
+
+                <!-- ========== LISTA DE EPISÓDIOS (Séries) ========== -->
+                <section class="episodes-section" id="episodes-section" style="display:none;">
+                    <div class="episodes-header-bar">
+                        <div class="episodes-header-left">
+                            <h2 class="section-title"><i class="fa-solid fa-tv"></i> Episódios</h2>
+                            <div class="season-badge-tag" id="season-badge-tag">Temporada 1</div>
+                        </div>
+                        <div class="season-selector" id="season-selector"></div>
+                    </div>
+
+                    <!-- Resumo da Temporada: Média e Contagem de Avaliados -->
+                    <div class="season-summary-card" id="season-summary-card">
+                        <div class="season-stat-item">
+                            <span class="season-stat-label">Média da Temporada</span>
+                            <div class="season-stat-value" id="season-avg-rating">
+                                <i class="fa-solid fa-star"></i>
+                                <span class="season-stat-number" id="season-avg-value">—</span>
+                                <span class="season-stat-scale">/ 10</span>
+                            </div>
+                        </div>
+                        <div class="season-stat-divider"></div>
+                        <div class="season-stat-item">
+                            <span class="season-stat-label">Episódios Avaliados</span>
+                            <div class="season-stat-value">
+                                <i class="fa-solid fa-chart-simple"></i>
+                                <span class="season-stat-number" id="season-rated-count">—</span>
+                                <span class="season-stat-scale" id="season-total-count">/ — eps</span>
+                            </div>
+                        </div>
+                        <div class="season-stat-divider"></div>
+                        <div class="season-stat-item season-stat-meta">
+                            <span class="season-stat-label">Melhor Episódio</span>
+                            <div class="season-stat-subvalue" id="season-best-ep">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Horizontal de Barras Verticais (Estilo IMDb) -->
+                    <div class="episode-ratings-chart-container">
+                        <div class="chart-header">
+                            <div class="chart-title">
+                                <i class="fa-solid fa-chart-column"></i>
+                                <span>Avaliação por Episódio</span>
+                                <span class="chart-subtitle" id="chart-season-subtitle">Temporada 1</span>
+                            </div>
+                            <div class="chart-legend">
+                                <span class="legend-item"><span class="legend-dot legend-best"></span> Destaque</span>
+                                <span class="legend-item"><span class="legend-dot legend-active"></span> Selecionado</span>
+                                <span class="legend-item"><span class="legend-dot legend-unrated"></span> Sem nota</span>
+                            </div>
+                        </div>
+                        <div class="episode-chart-wrapper" id="episode-chart-wrapper">
+                            <div class="episode-chart-scroll" id="episode-chart-scroll">
+                                <!-- As barras serão renderizadas dinamicamente aqui -->
+                            </div>
+                        </div>
+                        <div class="chart-hint"><i class="fa-solid fa-hand-pointer"></i> Clique em uma barra para ver os detalhes completos do episódio</div>
+                    </div>
+
+                    <!-- Detalhes do Episódio Selecionado -->
+                    <div class="selected-episode-spotlight" id="selected-episode-spotlight">
+                        <!-- Card de destaque do episódio ativo -->
+                    </div>
+
+                    <!-- Lista Completa de Episódios -->
+                    <div class="episodes-list-header">
+                        <h3 class="episodes-list-title"><i class="fa-solid fa-list-ul"></i> Todos os episódios</h3>
+                        <span class="episodes-list-count" id="episodes-list-count"></span>
+                    </div>
+                    <div class="episodes-list" id="episodes-list"></div>
+                </section>
+
+                <!-- ========== CRÍTICAS ========== -->
+                <section class="reviews-section">
+                    <div class="section-head">
+                        <h2 class="section-title"><i class="fa-solid fa-message"></i> Críticas <span class="tag tag-gold" id="reviews-count">0</span></h2>
+                        <button type="button" class="btn-secondary" id="btn-write-review"><i class="fa-solid fa-pen"></i> Escrever Crítica</button>
+                    </div>
+                    <div class="reviews-list" id="reviews-list"></div>
+                </section>
+            </div>
+
+            <!-- ========== BARRA LATERAL (Metadados) ========== -->
+            <aside class="detail-sidebar" id="detail-sidebar">
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title"><i class="fa-solid fa-circle-info"></i> Informações</h3>
+                    <div class="sidebar-field" id="sidebar-network" style="display:none;">
+                        <span class="sidebar-label">Emissora</span>
+                        <span class="sidebar-value" id="sidebar-network-val"></span>
+                    </div>
+                    <div class="sidebar-field" id="sidebar-status-wrap" style="display:none;">
+                        <span class="sidebar-label">Status</span>
+                        <span class="sidebar-value" id="sidebar-status-val"></span>
+                    </div>
+                    <div class="sidebar-field" id="sidebar-lang-wrap">
+                        <span class="sidebar-label">Idioma original</span>
+                        <span class="sidebar-value" id="sidebar-lang-val">—</span>
+                    </div>
+                    <div class="sidebar-field" id="sidebar-type-wrap">
+                        <span class="sidebar-label">Tipo</span>
+                        <span class="sidebar-value" id="sidebar-type-val">—</span>
+                    </div>
+                    <div class="sidebar-field" id="sidebar-budget-wrap" style="display:none;">
+                        <span class="sidebar-label">Orçamento</span>
+                        <span class="sidebar-value" id="sidebar-budget-val"></span>
+                    </div>
+                    <div class="sidebar-field" id="sidebar-revenue-wrap" style="display:none;">
+                        <span class="sidebar-label">Receita</span>
+                        <span class="sidebar-value" id="sidebar-revenue-val"></span>
+                    </div>
+                    <div class="sidebar-field sidebar-keywords-wrap" id="sidebar-keywords-wrap" style="display:none;">
+                        <span class="sidebar-label">Palavras-chave</span>
+                        <div class="keywords-cloud" id="sidebar-keywords"></div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ========== AVALIAÇÕES DOS USUÁRIOS NOTE CINE ========== -->
+        <section class="user-ratings-section" id="user-ratings-section">
+            <div class="user-ratings-header">
+                <div class="user-ratings-title-wrap">
+                    <h2 class="section-title"><i class="fa-solid fa-chart-pie"></i> Avaliações dos Usuários</h2>
+                    <span class="user-ratings-subtitle">Estatísticas reais da comunidade Note Cine</span>
+                </div>
+                <button type="button" class="btn-primary" onclick="openReviewModal()"><i class="fa-solid fa-star"></i> Avaliar este Título</button>
+            </div>
+
+            <div class="user-ratings-card" id="user-ratings-card">
+                <!-- Conteúdo renderizado dinamicamente via JS: Gráfico de distribuição ou Empty State -->
+                <div class="user-ratings-loading">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Carregando avaliações dos usuários...
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== RECOMENDAÇÕES ========== -->
+        <section class="recommendations-section" id="recommendations-section">
+            <h2 class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Também poderá gostar de...</h2>
+            <div class="recommendations-scroller" id="recommendations-grid"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Note Cine — Dados TMDB.</p>
+    </footer>
+
+    <!-- MODAL: ESCREVER CRÍTICA -->
+    <div class="modal-overlay" id="modal-review">
+        <div class="modal-content">
+            <button type="button" class="btn-close-modal" onclick="closeReviewModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="color:var(--nc-white);margin-bottom:6px;" id="review-modal-title">Escrever Crítica</h3>
+            <p style="color:var(--nc-grey);font-size:12px;margin-bottom:16px;">Compartilhe sua opinião sobre este título.</p>
+            <input type="hidden" id="review-id">
+            <div class="form-group">
+                <label>Título da crítica</label>
+                <input type="text" id="review-title" maxlength="80" placeholder="Ex.: Uma obra-prima do cinema">
+            </div>
+            <div class="form-group">
+                <label>Sua nota (0 a 10)</label>
+                <input type="range" id="review-rating" min="0" max="10" step="0.5" value="7.5">
+                <div class="rating-display" id="review-rating-display">7.5 / 10</div>
+            </div>
+            <div class="form-group">
+                <label>Texto da crítica</label>
+                <textarea id="review-text" rows="5" maxlength="1000" placeholder="Conte sua experiência, pontos fortes e fracos..."></textarea>
+            </div>
+            <button type="button" class="btn-submit" id="btn-submit-review" onclick="submitReview()"><i class="fa-solid fa-paper-plane"></i> Publicar Crítica</button>
+        </div>
+    </div>
+
+    <!-- MODAL: LIGHTBOX DE IMAGEM -->
+    <div class="modal-overlay" id="modal-lightbox">
+        <div class="lightbox-content">
+            <button type="button" class="btn-close-modal" onclick="closeLightbox()"><i class="fa-solid fa-xmark"></i></button>
+            <img src="" alt="Imagem ampliada" id="lightbox-img">
+        </div>
+    </div>
+
+    <div id="toast-notification" role="status"></div>
+
+    <script src="js/plans.js"></script>
+    <script src="js/config.local.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/components.js"></script>
+    <script src="script.js"></script>
+    
+    <script>
+        let currentItem = null;
+        let currentUser = null;
+
+        function esc(str) {
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            currentUser = requireAuth();
+            if (!currentUser) return;
+            const avatarBtn = document.getElementById('user-avatar-btn');
+            avatarBtn.textContent = currentUser.username.charAt(0).toUpperCase();
+            const savedAvatar = localStorage.getItem(`cineaura_avatar_${currentUser.username}`);
+            if (savedAvatar) {
+                avatarBtn.textContent = '';
+                avatarBtn.style.backgroundImage = `url(${savedAvatar})`;
+            }
+
+            // Inicializa o botão de alternar tema
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            if (themeToggleBtn) {
+                function updateThemeIcon() {
+                    const currentTheme = ThemeManager.getEffectiveTheme();
+                    const icon = themeToggleBtn.querySelector('i');
+                    icon.className = currentTheme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+                }
+                themeToggleBtn.addEventListener('click', () => {
+                    ThemeManager.toggleTheme();
+                    updateThemeIcon();
+                });
+                window.addEventListener('themechange', updateThemeIcon);
+                updateThemeIcon();
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            let id = params.get('id');
+            let type = params.get('type') === 'tv' ? 'tv' : 'movie';
+            
+            // Remove composite ID prefix if present (e.g., "movie:550" → "550")
+            if (id && id.includes(':')) {
+                const parts = id.split(':');
+                type = parts[0]; // Take type from composite ID
+                id = parts[1];   // Take numeric ID
+            }
+            
+            if (!id) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            await loadDetails(id, type);
+            bindActions();
+            bindReviewControls();
+            initMediaTabs();
+        });
+
+        /* ========== MAPEAMENTO DE IDIOMAS ========== */
+        const LANG_NAMES = {
+            en: 'Inglês', pt: 'Português', es: 'Espanhol', fr: 'Francês',
+            de: 'Alemão', it: 'Italiano', ja: 'Japonês', ko: 'Coreano',
+            zh: 'Chinês', ru: 'Russo', ar: 'Árabe', hi: 'Hindi',
+            sv: 'Sueco', da: 'Dinamarquês', no: 'Norueguês', fi: 'Finlandês',
+            nl: 'Holandês', pl: 'Polonês', tr: 'Turco', th: 'Tailandês',
+            id: 'Indonésio', ms: 'Malaio', vi: 'Vietnamita', tl: 'Filipino',
+            uk: 'Ucraniano', cs: 'Tcheco', el: 'Grego', he: 'Hebraico',
+            ro: 'Romeno', hu: 'Húngaro', bg: 'Búlgaro', hr: 'Croata',
+            sk: 'Eslovaco', sl: 'Esloveno', sr: 'Sérvio', lt: 'Lituano',
+            lv: 'Letão', et: 'Estoniano', ca: 'Catalão', eu: 'Basco',
+            gl: 'Galego', cy: 'Galês', ga: 'Irlandês', mt: 'Maltês',
+            is: 'Islandês', sq: 'Albanês', mk: 'Macedônio', bs: 'Bósnio',
+            ka: 'Georgiano', hy: 'Armênio', az: 'Azeri', uz: 'Uzbeque',
+            kk: 'Cazaque', ky: 'Quirguiz', tg: 'Tadjique', mn: 'Mongol',
+            ta: 'Tâmil', te: 'Telugu', kn: 'Canarês', ml: 'Malaiala',
+            bn: 'Bengali', gu: 'Guzerate', mr: 'Marata', pa: 'Punjabi',
+            ur: 'Urdu', ne: 'Nepalês', si: 'Cingalês', my: 'Birmanês',
+            km: 'Khmer', lo: 'Laosiano', am: 'Amárico', sw: 'Suaíli',
+            af: 'Africâner', zu: 'Zulu', xh: 'Xhosa', sn: 'Shona',
+            yo: 'Iorubá', ig: 'Igbo', ha: 'Hauçá', so: 'Somali',
+            mg: 'Malgaxe', rw: 'Ruandês', cn: 'Cantonês', xx: 'Sem fala',
+            nb: 'Norueguês Bokmål'
+        };
+
+        /* ========== STATUS MAP ========== */
+        const STATUS_MAP = {
+            'Returning Series': 'Em exibição',
+            'Ended': 'Encerrada',
+            'Canceled': 'Cancelada',
+            'In Production': 'Em produção',
+            'Planned': 'Planejado',
+            'Pilot': 'Piloto',
+            'Released': 'Lançado',
+            'Post Production': 'Pós-produção',
+            'Rumored': 'Rumor'
+        };
+
+        let fullCastList = [];
+
+        function renderCastSection(credits, type, title) {
+            const castRow = document.getElementById('cast-row');
+            const toolbar = document.getElementById('cast-toolbar');
+            const totalCountEl = document.getElementById('cast-total-count');
+            const subtitleEl = document.getElementById('all-cast-subtitle');
+
+            let rawCast = credits?.cast || [];
+
+            // Normaliza cada integrante do elenco para ter dados consistentes
+            fullCastList = rawCast.map(person => {
+                let character = person.character || '';
+                let epCount = person.total_episode_count || 0;
+
+                // Para séries vindas de aggregate_credits
+                if (Array.isArray(person.roles) && person.roles.length > 0) {
+                    if (!character) {
+                        character = person.roles.map(r => r.character).filter(Boolean).join(' / ');
+                    }
+                    if (!epCount) {
+                        epCount = person.roles.reduce((acc, r) => acc + (r.episode_count || 0), 0);
+                    }
+                }
+
+                return {
+                    id: person.id,
+                    name: person.name || person.original_name || 'Ator',
+                    character: character || 'Papel não informado',
+                    epCount: epCount,
+                    profile_path: person.profile_path,
+                    order: typeof person.order === 'number' ? person.order : 999
+                };
+            });
+
+            if (fullCastList.length === 0) {
+                castRow.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:16px;">Elenco não disponível para este título.</p>';
+                if (toolbar) toolbar.style.display = 'none';
+                return;
+            }
+
+            if (totalCountEl) totalCountEl.textContent = fullCastList.length;
+            if (subtitleEl) subtitleEl.textContent = `Elenco de ${esc(title)} (${fullCastList.length} atores)`;
+            if (toolbar) toolbar.style.display = fullCastList.length > 6 ? '' : 'none';
+
+            // No carrossel principal, exibimos até 20 atores em destaque
+            const mainCast = fullCastList.slice(0, 20);
+
+            castRow.innerHTML = mainCast.map(person => {
+                const photo = person.profile_path
+                    ? posterUrl(person.profile_path, 'w342')
+                    : 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220" fill="%231a2233"><rect width="160" height="220" fill="%231a2233"/><path d="M80 95a28 28 0 1 0 0-56 28 28 0 0 0 0 56zm0 18c-32 0-52 18-52 38v14h104v-14c0-20-20-38-52-38z" fill="%238c94a3"/></svg>';
+
+                const epBadge = person.epCount > 0
+                    ? `<span class="cast-episodes-badge"><i class="fa-solid fa-tv"></i> ${person.epCount} ep${person.epCount > 1 ? 's' : ''}.</span>`
+                    : '';
+
+                return `
+                    <div class="cast-card" onclick="goToActorProfile(${person.id})" title="Ver biografia e filmografia de ${esc(person.name)}">
+                        <div class="cast-photo-wrap">
+                            <img src="${photo}" alt="${esc(person.name)}" loading="lazy">
+                            ${epBadge}
+                        </div>
+                        <div class="cast-card-info">
+                            <strong class="cast-name">${esc(person.name)}</strong>
+                            <span class="cast-character">${esc(person.character)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Se houver mais de 20 atores, adiciona um card final convidando a ver o elenco completo
+            if (fullCastList.length > 20) {
+                castRow.innerHTML += `
+                    <div class="cast-card cast-card--more" onclick="toggleAllCast()">
+                        <div class="cast-card-more-inner">
+                            <i class="fa-solid fa-arrow-right"></i>
+                            <strong>Ver mais</strong>
+                            <span>+${fullCastList.length - 20} atores</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleAllCast() {
+            const modal = document.getElementById('modal-all-cast');
+            const grid = document.getElementById('all-cast-grid');
+            if (!modal || !grid) return;
+
+            grid.innerHTML = fullCastList.map(person => {
+                const photo = person.profile_path
+                    ? posterUrl(person.profile_path, 'w342')
+                    : 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220" fill="%231a2233"><rect width="160" height="220" fill="%231a2233"/><path d="M80 95a28 28 0 1 0 0-56 28 28 0 0 0 0 56zm0 18c-32 0-52 18-52 38v14h104v-14c0-20-20-38-52-38z" fill="%238c94a3"/></svg>';
+
+                const epBadge = person.epCount > 0
+                    ? `<span class="cast-episodes-badge"><i class="fa-solid fa-tv"></i> ${person.epCount} ep${person.epCount > 1 ? 's' : ''}.</span>`
+                    : '';
+
+                return `
+                    <div class="all-cast-item" onclick="goToActorProfile(${person.id})" title="Ver biografia de ${esc(person.name)}">
+                        <div class="all-cast-thumb-wrap">
+                            <img src="${photo}" alt="${esc(person.name)}" loading="lazy">
+                        </div>
+                        <div class="all-cast-meta">
+                            <strong class="all-cast-name">${esc(person.name)}</strong>
+                            <span class="all-cast-char">${esc(person.character)}</span>
+                            ${epBadge}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            modal.style.display = 'flex';
+        }
+
+        function closeAllCastModal() {
+            const modal = document.getElementById('modal-all-cast');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function goToActorProfile(personId) {
+            if (!personId) return;
+            window.location.href = `ator.html?id=${encodeURIComponent(personId)}`;
+        }
+
+        async function loadDetails(id, type) {
+            try {
+                const path = type === 'tv' ? `/tv/${id}` : `/movie/${id}`;
+                // Para séries, o TMDB disponibiliza o elenco completo em aggregate_credits (com roles e contagem de episódios)
+                const creditsPath = type === 'tv' ? `/tv/${id}/aggregate_credits` : `/movie/${id}/credits`;
+                const keywordsPath = type === 'tv' ? `/tv/${id}/keywords` : `/movie/${id}/keywords`;
+                const recommendPath = type === 'tv' ? `/tv/${id}/recommendations` : `/movie/${id}/recommendations`;
+                const imagesPath = type === 'tv' ? `/tv/${id}/images` : `/movie/${id}/images`;
+                
+                const [details, credits, keywordsData, recommendData, imagesData] = await Promise.all([
+                    tmdbFetch(buildUrl(path, { append_to_response: 'videos' })),
+                    tmdbFetch(buildUrl(creditsPath)).catch(() => {
+                        // Fallback para /credits se aggregate_credits falhar em versões antigas
+                        return tmdbFetch(buildUrl(type === 'tv' ? `/tv/${id}/credits` : `/movie/${id}/credits`));
+                    }),
+                    tmdbFetch(buildUrl(keywordsPath)).catch(() => ({})),
+                    tmdbFetch(buildUrl(recommendPath)).catch(() => ({ results: [] })),
+                    tmdbFetch(buildUrl(imagesPath, { include_image_language: 'pt,null' })).catch(() => ({ backdrops: [], posters: [] }))
+                ]);
+
+                currentItem = { ...details, media_type: type };
+                const title = details.title || details.name;
+                document.title = `${title} — Note Cine`;
+
+                const poster = document.getElementById('movie-poster');
+                if (details.poster_path) {
+                    poster.src = posterUrl(details.poster_path);
+                    poster.alt = title;
+                    poster.hidden = false;
+                }
+
+                const backdrop = details.backdrop_path || details.poster_path;
+                if (backdrop) {
+                    document.getElementById('movie-hero').style.backgroundImage =
+                        `url('${CINEAURA.IMG_W780}${backdrop}')`;
+                }
+
+                document.getElementById('movie-title').textContent = title;
+                const year = extractYear(details.release_date || details.first_air_date) || '—';
+                const runtime = formatRuntime(details.runtime || details.episode_run_time?.[0]);
+                const rating = details.vote_average ? details.vote_average.toFixed(1) : 'N/A';
+                document.getElementById('movie-meta').innerHTML = `
+                    <span class="movie-score"><i class="fa-solid fa-star"></i> ${rating}</span>
+                    <span>${year}</span>
+                    ${runtime ? `<span>${runtime}</span>` : ''}
+                    <span>${type === 'tv' ? 'Série' : 'Filme'}</span>
+                `;
+
+                document.getElementById('movie-tagline').textContent = details.tagline || '';
+                document.getElementById('movie-overview').textContent = details.overview || 'Sinopse indisponível.';
+
+                /* ========== ELENCO (Cast Completo) ========== */
+                renderCastSection(credits, type, title);
+
+                /* ========== MÍDIA: Vídeos + Imagens ========== */
+                renderMediaSection(details.videos, imagesData);
+
+                /* ========== SIDEBAR: Metadados ========== */
+                renderSidebar(details, keywordsData, type);
+
+                /* ========== EPISÓDIOS (Séries) ========== */
+                if (type === 'tv' && details.number_of_seasons > 0) {
+                    renderSeasonSelector(details, id);
+                }
+
+                /* ========== RECOMENDAÇÕES ========== */
+                renderRecommendations(recommendData.results || [], type);
+
+                await updateActionButtons();
+                await renderReviews();
+                await renderUserRatings();
+            } catch (e) {
+                console.error(e);
+                document.getElementById('movie-title').textContent = 'Erro ao carregar título';
+                document.getElementById('movie-overview').textContent = 'Tente novamente mais tarde.';
+            }
+        }
+
+        /* ========== SEÇÃO DE MÍDIA ========== */
+        function renderMediaSection(videosData, imagesData) {
+            const videos = (videosData?.results || []).filter(v => v.site === 'YouTube');
+            const backdrops = imagesData?.backdrops || [];
+            const posters = imagesData?.posters || [];
+
+            document.getElementById('tab-count-videos').textContent = videos.length;
+            document.getElementById('tab-count-backdrops').textContent = backdrops.length;
+            document.getElementById('tab-count-posters').textContent = posters.length;
+
+            // Vídeos
+            const videoListEl = document.getElementById('media-video-list');
+            if (videos.length > 0) {
+                // Auto-load first video
+                loadVideo(videos[0].key);
+                videoListEl.innerHTML = videos.map((v, i) => `
+                    <button type="button" class="video-thumb ${i === 0 ? 'is-active' : ''}" data-key="${v.key}" onclick="selectVideo(this, '${v.key}')">
+                        <img src="https://img.youtube.com/vi/${v.key}/mqdefault.jpg" alt="${esc(v.name)}" loading="lazy">
+                        <div class="video-thumb-play"><i class="fa-solid fa-play"></i></div>
+                        <div class="video-thumb-info">
+                            <span class="video-thumb-name">${esc(v.name)}</span>
+                            <span class="video-thumb-type">${esc(v.type || 'Vídeo')}</span>
+                        </div>
+                    </button>
+                `).join('');
+            } else {
+                videoListEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:16px;">Nenhum vídeo disponível.</p>';
+            }
+
+            // Backdrops
+            const bdEl = document.getElementById('media-gallery-backdrops');
+            if (backdrops.length > 0) {
+                bdEl.innerHTML = backdrops.slice(0, 20).map(img => `
+                    <div class="gallery-item" onclick="openLightbox('https://image.tmdb.org/t/p/original${img.file_path}')">
+                        <img src="https://image.tmdb.org/t/p/w780${img.file_path}" alt="Imagem de fundo" loading="lazy">
+                        <div class="gallery-overlay"><i class="fa-solid fa-expand"></i></div>
+                    </div>
+                `).join('');
+            } else {
+                bdEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:16px;">Nenhuma imagem de fundo disponível.</p>';
+            }
+
+            // Posters
+            const ptEl = document.getElementById('media-gallery-posters');
+            if (posters.length > 0) {
+                ptEl.innerHTML = posters.slice(0, 20).map(img => `
+                    <div class="gallery-item gallery-item--poster" onclick="openLightbox('https://image.tmdb.org/t/p/original${img.file_path}')">
+                        <img src="https://image.tmdb.org/t/p/w342${img.file_path}" alt="Pôster" loading="lazy">
+                        <div class="gallery-overlay"><i class="fa-solid fa-expand"></i></div>
+                    </div>
+                `).join('');
+            } else {
+                ptEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:16px;">Nenhum pôster disponível.</p>';
+            }
+        }
+
+        function loadVideo(youtubeKey) {
+            const player = document.getElementById('media-player-main');
+            player.innerHTML = `
+                <div class="player-frame">
+                    <iframe src="https://www.youtube.com/embed/${youtubeKey}?rel=0&modestbranding=1"
+                        allowfullscreen allow="autoplay; encrypted-media" title="Trailer"></iframe>
+                </div>
+            `;
+        }
+
+        function selectVideo(btn, key) {
+            document.querySelectorAll('.video-thumb').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            loadVideo(key);
+        }
+
+        function initMediaTabs() {
+            document.querySelectorAll('.media-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.media-tab').forEach(t => t.classList.remove('is-active'));
+                    document.querySelectorAll('.media-panel').forEach(p => p.classList.remove('is-active'));
+                    tab.classList.add('is-active');
+                    document.getElementById(`media-panel-${tab.dataset.tab}`)?.classList.add('is-active');
+                });
+            });
+        }
+
+        /* ========== LIGHTBOX ========== */
+        function openLightbox(url) {
+            const modal = document.getElementById('modal-lightbox');
+            document.getElementById('lightbox-img').src = url;
+            modal.style.display = 'flex';
+        }
+        function closeLightbox() {
+            const modal = document.getElementById('modal-lightbox');
+            modal.style.display = 'none';
+            document.getElementById('lightbox-img').src = '';
+        }
+
+        /* ========== SIDEBAR ========== */
+        function renderSidebar(details, keywordsData, type) {
+            // Emissora (séries)
+            if (type === 'tv' && details.networks && details.networks.length > 0) {
+                const net = details.networks[0];
+                const netEl = document.getElementById('sidebar-network');
+                netEl.style.display = '';
+                document.getElementById('sidebar-network-val').innerHTML = net.logo_path
+                    ? `<img src="https://image.tmdb.org/t/p/h30${net.logo_path}" alt="${esc(net.name)}" class="sidebar-network-logo" title="${esc(net.name)}">`
+                    : esc(net.name);
+            }
+
+            // Status
+            if (details.status) {
+                document.getElementById('sidebar-status-wrap').style.display = '';
+                document.getElementById('sidebar-status-val').textContent = STATUS_MAP[details.status] || details.status;
+            }
+
+            // Idioma original
+            const lang = details.original_language;
+            document.getElementById('sidebar-lang-val').textContent = LANG_NAMES[lang] || (lang ? lang.toUpperCase() : '—');
+
+            // Tipo
+            document.getElementById('sidebar-type-val').textContent = type === 'tv' ? 'Série de TV' : 'Filme';
+
+            // Orçamento / Receita (filmes)
+            if (type === 'movie') {
+                if (details.budget && details.budget > 0) {
+                    document.getElementById('sidebar-budget-wrap').style.display = '';
+                    document.getElementById('sidebar-budget-val').textContent = '$' + details.budget.toLocaleString('pt-BR');
+                }
+                if (details.revenue && details.revenue > 0) {
+                    document.getElementById('sidebar-revenue-wrap').style.display = '';
+                    document.getElementById('sidebar-revenue-val').textContent = '$' + details.revenue.toLocaleString('pt-BR');
+                }
+            }
+
+            // Palavras-chave
+            const keywords = keywordsData?.keywords || keywordsData?.results || [];
+            if (keywords.length > 0) {
+                document.getElementById('sidebar-keywords-wrap').style.display = '';
+                document.getElementById('sidebar-keywords').innerHTML = keywords.slice(0, 15).map(kw =>
+                    `<span class="keyword-pill">${esc(kw.name)}</span>`
+                ).join('');
+            }
+        }
+
+        /* ========== EPISÓDIOS & GRÁFICO (Estilo IMDb) ========== */
+        let currentSeasonEpisodes = [];
+        let selectedEpisodeNumber = null;
+
+        function renderSeasonSelector(details, tvId) {
+            const section = document.getElementById('episodes-section');
+            section.style.display = '';
+
+            const selector = document.getElementById('season-selector');
+            const seasons = (details.seasons || []).filter(s => s.episode_count > 0);
+            
+            if (seasons.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            selector.innerHTML = `
+                <select id="season-select" class="season-select" onchange="loadSeasonEpisodes('${tvId}', this.value)">
+                    ${seasons.map(s => {
+                        const label = s.season_number === 0 ? 'Especiais' : `Temporada ${s.season_number}`;
+                        return `<option value="${s.season_number}">${label} (${s.episode_count} ep.)</option>`;
+                    }).join('')}
+                </select>
+            `;
+
+            // Primeira temporada regular (ou especiais se só houver temporada 0)
+            const firstSeason = seasons.find(s => s.season_number > 0) || seasons[0];
+            if (firstSeason) {
+                const selectEl = document.getElementById('season-select');
+                if (selectEl) selectEl.value = firstSeason.season_number;
+                loadSeasonEpisodes(tvId, firstSeason.season_number);
+            }
+        }
+
+        async function loadSeasonEpisodes(tvId, seasonNumber) {
+            const listEl = document.getElementById('episodes-list');
+            const chartScroll = document.getElementById('episode-chart-scroll');
+            const spotlightEl = document.getElementById('selected-episode-spotlight');
+            const seasonBadge = document.getElementById('season-badge-tag');
+            const chartSubtitle = document.getElementById('chart-season-subtitle');
+
+            const seasonNumInt = parseInt(seasonNumber, 10);
+            const seasonNameText = seasonNumInt === 0 ? 'Especiais' : `Temporada ${seasonNumInt}`;
+            if (seasonBadge) seasonBadge.textContent = seasonNameText;
+            if (chartSubtitle) chartSubtitle.textContent = seasonNameText;
+
+            listEl.innerHTML = `
+                <div class="episodes-loading">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Carregando episódios...
+                </div>
+            `;
+            if (chartScroll) {
+                chartScroll.innerHTML = `<div class="chart-loading"><i class="fa-solid fa-spinner fa-spin"></i> Carregando gráfico de notas...</div>`;
+            }
+            if (spotlightEl) {
+                spotlightEl.innerHTML = '';
+            }
+
+            try {
+                const data = await tmdbFetch(buildUrl(`/tv/${tvId}/season/${seasonNumber}`));
+                const episodes = data.episodes || [];
+                currentSeasonEpisodes = episodes;
+
+                if (episodes.length === 0) {
+                    listEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);padding:24px;text-align:center;">Nenhum episódio encontrado para esta temporada.</p>';
+                    if (chartScroll) chartScroll.innerHTML = '<div class="chart-empty-state">Sem dados de episódios nesta temporada.</div>';
+                    updateSeasonSummary([], seasonNumber);
+                    return;
+                }
+
+                // 1. Resumo da Temporada (Média real e contagem de avaliados)
+                updateSeasonSummary(episodes, seasonNumber);
+
+                // 2. Gráfico Horizontal de Barras (IMDb Style)
+                renderEpisodesChart(episodes);
+
+                // 3. Selecionar o primeiro episódio como padrão (ou o de maior nota se preferir)
+                const defaultEp = episodes[0];
+                selectEpisode(defaultEp.episode_number, false);
+
+                // 4. Lista Completa de Episódios
+                renderEpisodesFullList(episodes);
+
+            } catch (e) {
+                console.error('Erro ao carregar episódios:', e);
+                listEl.innerHTML = '<p class="empty-msg" style="color:var(--nc-grey);">Erro ao carregar episódios da temporada.</p>';
+                if (chartScroll) chartScroll.innerHTML = '<div class="chart-empty-state">Erro ao gerar gráfico.</div>';
+            }
+        }
+
+        function updateSeasonSummary(episodes, seasonNumber) {
+            const avgValEl = document.getElementById('season-avg-value');
+            const ratedCountEl = document.getElementById('season-rated-count');
+            const totalCountEl = document.getElementById('season-total-count');
+            const bestEpEl = document.getElementById('season-best-ep');
+
+            const ratedEps = episodes.filter(ep => typeof ep.vote_average === 'number' && ep.vote_average > 0 && ep.vote_count > 0);
+            const totalEps = episodes.length;
+
+            if (ratedEps.length > 0) {
+                const sum = ratedEps.reduce((acc, ep) => acc + ep.vote_average, 0);
+                const avg = (sum / ratedEps.length).toFixed(1);
+                if (avgValEl) avgValEl.textContent = avg;
+                if (ratedCountEl) ratedCountEl.textContent = ratedEps.length;
+                if (totalCountEl) totalCountEl.textContent = `/ ${totalEps} eps`;
+
+                // Identificar o melhor episódio
+                let bestEp = ratedEps[0];
+                for (const ep of ratedEps) {
+                    if (ep.vote_average > bestEp.vote_average) {
+                        bestEp = ep;
+                    }
+                }
+                if (bestEpEl) {
+                    bestEpEl.innerHTML = `<strong>E${bestEp.episode_number}</strong>: ${esc(bestEp.name)} <span class="badge-gold">★ ${bestEp.vote_average.toFixed(1)}</span>`;
+                }
+            } else {
+                if (avgValEl) avgValEl.textContent = '—';
+                if (ratedCountEl) ratedCountEl.textContent = '0';
+                if (totalCountEl) totalCountEl.textContent = `/ ${totalEps} eps`;
+                if (bestEpEl) bestEpEl.textContent = 'Ainda sem avaliações registradas';
+            }
+        }
+
+        function renderEpisodesChart(episodes) {
+            const chartScroll = document.getElementById('episode-chart-scroll');
+            if (!chartScroll) return;
+
+            // Encontrar maior nota para destacar
+            const ratedEps = episodes.filter(ep => typeof ep.vote_average === 'number' && ep.vote_average > 0 && ep.vote_count > 0);
+            const maxScore = ratedEps.length > 0 ? Math.max(...ratedEps.map(e => e.vote_average)) : 0;
+
+            // Escala visual coerente (mínimo de 10% para notas baixas para não sumir, 10.0 = 100%)
+            // altura% = (nota / 10) * 100%
+            chartScroll.innerHTML = episodes.map(ep => {
+                const hasRating = typeof ep.vote_average === 'number' && ep.vote_average > 0 && ep.vote_count > 0;
+                const score = hasRating ? ep.vote_average.toFixed(1) : null;
+                const heightPct = hasRating ? Math.max(14, Math.min(100, (ep.vote_average / 10) * 100)) : 10;
+                const isBest = hasRating && ep.vote_average === maxScore && maxScore > 0;
+                const votesCountFormatted = ep.vote_count ? ep.vote_count.toLocaleString('pt-BR') : '0';
+
+                return `
+                    <div class="chart-bar-col ${isBest ? 'is-best' : ''} ${!hasRating ? 'is-unrated' : ''}" 
+                         id="chart-bar-ep-${ep.episode_number}" 
+                         data-ep="${ep.episode_number}"
+                         onclick="selectEpisode(${ep.episode_number}, true)"
+                         title="Episódio ${ep.episode_number}: ${esc(ep.name)} (${hasRating ? `Nota: ${score} - ${votesCountFormatted} votos` : 'Sem avaliação'})">
+                        
+                        <div class="chart-bar-rating">
+                            ${hasRating ? score : '<span class="unrated-dash">—</span>'}
+                        </div>
+
+                        <div class="chart-bar-track">
+                            <div class="chart-bar-fill" style="height: ${heightPct}%;">
+                                ${isBest ? '<i class="fa-solid fa-crown chart-crown"></i>' : ''}
+                            </div>
+                        </div>
+
+                        <div class="chart-bar-label">
+                            E${ep.episode_number}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectEpisode(episodeNumber, scrollIntoSpotlight = false) {
+            selectedEpisodeNumber = episodeNumber;
+            const episode = currentSeasonEpisodes.find(e => e.episode_number === episodeNumber);
+            if (!episode) return;
+
+            // 1. Destacar barra no gráfico
+            document.querySelectorAll('.chart-bar-col').forEach(col => {
+                col.classList.remove('is-selected');
+            });
+            const activeBar = document.getElementById(`chart-bar-ep-${episodeNumber}`);
+            if (activeBar) {
+                activeBar.classList.add('is-selected');
+                activeBar.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+            }
+
+            // 2. Destacar na lista completa
+            document.querySelectorAll('.episode-card').forEach(card => {
+                card.classList.remove('is-active-card');
+            });
+            const activeCard = document.getElementById(`episode-card-${episodeNumber}`);
+            if (activeCard) {
+                activeCard.classList.add('is-active-card');
+            }
+
+            // 3. Atualizar Spotlight (Área de detalhes do episódio selecionado)
+            const spotlightEl = document.getElementById('selected-episode-spotlight');
+            if (spotlightEl) {
+                const thumb = episode.still_path
+                    ? `https://image.tmdb.org/t/p/w500${episode.still_path}`
+                    : posterUrl(null);
+                const hasRating = typeof episode.vote_average === 'number' && episode.vote_average > 0 && episode.vote_count > 0;
+                const ratingFormatted = hasRating ? episode.vote_average.toFixed(1) : 'Sem nota';
+                const votesCount = episode.vote_count ? `${episode.vote_count.toLocaleString('pt-BR')} avaliações` : 'Nenhuma avaliação da comunidade';
+                const airDate = episode.air_date
+                    ? new Date(episode.air_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+                    : 'Data não informada';
+                const runtime = episode.runtime ? `${episode.runtime} min` : '';
+
+                spotlightEl.innerHTML = `
+                    <div class="spotlight-card">
+                        <div class="spotlight-badge">
+                            <i class="fa-solid fa-eye"></i> Detalhes do Episódio Selecionado
+                        </div>
+                        <div class="spotlight-content">
+                            <div class="spotlight-media">
+                                <img src="${thumb}" alt="Episódio ${episode.episode_number}" loading="lazy" class="spotlight-image">
+                                <span class="spotlight-ep-tag">T${episode.season_number} &bull; E${String(episode.episode_number).padStart(2, '0')}</span>
+                            </div>
+                            <div class="spotlight-body">
+                                <div class="spotlight-top">
+                                    <h3 class="spotlight-title">
+                                        <span class="spotlight-num">E${episode.episode_number}</span>
+                                        ${esc(episode.name || 'Episódio sem título')}
+                                    </h3>
+                                    <div class="spotlight-rating-box">
+                                        <div class="spotlight-star-score">
+                                            <i class="fa-solid fa-star"></i>
+                                            <span class="score-main">${ratingFormatted}</span>
+                                            ${hasRating ? '<span class="score-sub">/ 10</span>' : ''}
+                                        </div>
+                                        <div class="spotlight-vote-count">${votesCount}</div>
+                                    </div>
+                                </div>
+
+                                <div class="spotlight-meta-row">
+                                    <span><i class="fa-regular fa-calendar"></i> ${airDate}</span>
+                                    ${runtime ? `<span><i class="fa-regular fa-clock"></i> ${runtime}</span>` : ''}
+                                </div>
+
+                                <p class="spotlight-synopsis">${esc(episode.overview || 'Sinopse não disponível para este episódio.')}</p>
+
+                                <div class="spotlight-actions">
+                                    <button type="button" class="btn-spotlight-nav" onclick="navigateEpisode(-1)" ${isFirstEp(episodeNumber) ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-chevron-left"></i> Anterior
+                                    </button>
+                                    <span class="spotlight-ep-nav-info">${episodeNumber} de ${currentSeasonEpisodes.length}</span>
+                                    <button type="button" class="btn-spotlight-nav" onclick="navigateEpisode(1)" ${isLastEp(episodeNumber) ? 'disabled' : ''}>
+                                        Próximo <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (scrollIntoSpotlight) {
+                    spotlightEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        function isFirstEp(epNum) {
+            if (!currentSeasonEpisodes.length) return true;
+            return currentSeasonEpisodes[0].episode_number === epNum;
+        }
+
+        function isLastEp(epNum) {
+            if (!currentSeasonEpisodes.length) return true;
+            return currentSeasonEpisodes[currentSeasonEpisodes.length - 1].episode_number === epNum;
+        }
+
+        function navigateEpisode(direction) {
+            if (!currentSeasonEpisodes.length || selectedEpisodeNumber === null) return;
+            const currentIndex = currentSeasonEpisodes.findIndex(e => e.episode_number === selectedEpisodeNumber);
+            if (currentIndex === -1) return;
+            const newIndex = currentIndex + direction;
+            if (newIndex >= 0 && newIndex < currentSeasonEpisodes.length) {
+                selectEpisode(currentSeasonEpisodes[newIndex].episode_number, false);
+            }
+        }
+
+        function renderEpisodesFullList(episodes) {
+            const listEl = document.getElementById('episodes-list');
+            const countEl = document.getElementById('episodes-list-count');
+            if (countEl) countEl.textContent = `(${episodes.length} episódios)`;
+
+            listEl.innerHTML = episodes.map(ep => {
+                const thumb = ep.still_path
+                    ? `https://image.tmdb.org/t/p/w300${ep.still_path}`
+                    : posterUrl(null);
+                const hasRating = typeof ep.vote_average === 'number' && ep.vote_average > 0 && ep.vote_count > 0;
+                const epRating = hasRating ? ep.vote_average.toFixed(1) : null;
+                const airDate = ep.air_date
+                    ? new Date(ep.air_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+                    : '—';
+
+                return `
+                    <article class="episode-card ${ep.episode_number === selectedEpisodeNumber ? 'is-active-card' : ''}" 
+                             id="episode-card-${ep.episode_number}"
+                             onclick="selectEpisode(${ep.episode_number}, true)">
+                        <div class="episode-thumb-wrap">
+                            <img src="${thumb}" alt="Ep. ${ep.episode_number}" loading="lazy" class="episode-thumb">
+                            <span class="episode-thumb-badge">E${String(ep.episode_number).padStart(2, '0')}</span>
+                        </div>
+                        <div class="episode-info">
+                            <div class="episode-header">
+                                <h4 class="episode-title">
+                                    <span class="episode-number">E${String(ep.episode_number).padStart(2, '0')}</span>
+                                    ${esc(ep.name || 'Sem título')}
+                                </h4>
+                                <div class="episode-meta">
+                                    ${epRating !== null ? `<span class="episode-rating"><i class="fa-solid fa-star"></i> ${epRating}</span>` : '<span class="episode-rating is-null"><i class="fa-regular fa-star"></i> Sem nota</span>'}
+                                    <span class="episode-date"><i class="fa-regular fa-calendar"></i> ${airDate}</span>
+                                </div>
+                            </div>
+                            <p class="episode-overview">${esc(ep.overview || 'Sinopse não disponível.')}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* ========== AVALIAÇÕES DOS USUÁRIOS NOTE CINE ========== */
+        async function renderUserRatings() {
+            if (!currentItem) return;
+            const container = document.getElementById('user-ratings-card');
+            if (!container) return;
+
+            try {
+                const stats = await Storage.getRatingStats(currentItem.id, currentItem.media_type);
+                
+                if (!stats || stats.total === 0) {
+                    container.innerHTML = `
+                        <div class="user-ratings-empty">
+                            <div class="user-ratings-empty-icon">
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <h3>Nenhuma avaliação dos usuários ainda</h3>
+                            <p>Os usuários do Note Cine ainda não avaliaram este título. Que tal ser o primeiro a registrar sua nota?</p>
+                            <button type="button" class="btn-primary" onclick="openReviewModal()">
+                                <i class="fa-solid fa-pen-to-square"></i> Deixar a Primeira Avaliação
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Renderiza estatísticas com nota média, total e barras horizontais de 10 a 1
+                const avgFormatted = stats.average.toFixed(1);
+                const distribution = stats.distribution || [];
+
+                container.innerHTML = `
+                    <div class="user-ratings-dashboard">
+                        <!-- Lado Esquerdo: Média Grande e Total -->
+                        <div class="user-ratings-score-card">
+                            <span class="ur-score-label">Nota Média da Comunidade</span>
+                            <div class="ur-big-number">
+                                <i class="fa-solid fa-star"></i>
+                                <span class="ur-number">${avgFormatted}</span>
+                                <span class="ur-scale">/ 10</span>
+                            </div>
+                            <div class="ur-total-box">
+                                <i class="fa-solid fa-users"></i>
+                                <span><strong>${stats.total}</strong> ${stats.total === 1 ? 'avaliação registrada' : 'avaliações registradas'}</span>
+                            </div>
+                            <p class="ur-score-hint">Calculado com base nas avaliações reais publicadas pelos membros do Note Cine.</p>
+                        </div>
+
+                        <!-- Lado Direito: Distribuição de Notas (10 estrelas a 1 estrela) -->
+                        <div class="user-ratings-bars-card">
+                            <h4 class="ur-distribution-title">Distribuição das Notas</h4>
+                            <div class="ur-bars-list">
+                                ${distribution.map(item => `
+                                    <div class="ur-bar-row">
+                                        <div class="ur-bar-label">
+                                            <span>${item.score}</span>
+                                            <i class="fa-solid fa-star"></i>
+                                        </div>
+                                        <div class="ur-bar-track">
+                                            <div class="ur-bar-fill" style="width: ${item.percentage}%;"></div>
+                                        </div>
+                                        <div class="ur-bar-values">
+                                            <span class="ur-bar-count">${item.count}</span>
+                                            <span class="ur-bar-pct">(${item.percentage}%)</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                console.error('Erro ao renderizar avaliações dos usuários:', err);
+                container.innerHTML = `
+                    <div class="user-ratings-empty">
+                        <p style="color:var(--nc-grey);">Não foi possível carregar as avaliações no momento.</p>
+                    </div>
+                `;
+            }
+        }
+
+        /* ========== RECOMENDAÇÕES ========== */
+        function renderRecommendations(items, currentType) {
+            const grid = document.getElementById('recommendations-grid');
+            const section = document.getElementById('recommendations-section');
+
+            if (!items || items.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            grid.innerHTML = items.slice(0, 12).map(item => {
+                const title = item.title || item.name || 'Sem título';
+                const backdrop = item.backdrop_path
+                    ? `https://image.tmdb.org/t/p/w500${item.backdrop_path}`
+                    : (item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : posterUrl(null));
+                const rating = item.vote_average ? Number(item.vote_average).toFixed(1) : 'N/A';
+                const mediaType = item.media_type || currentType;
+
+                return `
+                    <article class="rec-card" onclick="openMovieDetails(${item.id}, '${mediaType}')">
+                        <div class="rec-card-img-wrap">
+                            <img src="${backdrop}" alt="${esc(title)}" loading="lazy" class="rec-card-img">
+                        </div>
+                        <div class="rec-card-meta">
+                            <h4 class="rec-card-title">${esc(title)}</h4>
+                            <span class="rec-card-rating"><i class="fa-solid fa-star"></i> ${rating}</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        async function updateActionButtons() {
+            if (!currentItem) return;
+            const favBtn = document.getElementById('btn-fav');
+            const profileBtn = document.getElementById('btn-profile');
+            
+            try {
+                // Checa no banco de dados se já está favoritado ou no perfil
+                // Passa também o media_type para identificar corretamente o conteúdo
+                const req = await fetch(`api.php?action=check_movie_status&movie_id=${encodeURIComponent(currentItem.id)}&media_type=${encodeURIComponent(currentItem.media_type)}`);
+                const res = await req.json();
+                
+                const isFav = res.is_favorite;
+                const inProfile = res.in_profile;
+
+                favBtn.classList.toggle('is-active-fav', isFav);
+                favBtn.innerHTML = isFav
+                    ? '<i class="fa-solid fa-bookmark"></i> Remover dos Favoritos'
+                    : '<i class="fa-solid fa-bookmark"></i> Adicionar aos Favoritos';
+
+                profileBtn.classList.toggle('is-active-profile', inProfile);
+                profileBtn.innerHTML = inProfile
+                    ? '<i class="fa-solid fa-bookmark"></i> Remover do Perfil'
+                    : '<i class="fa-solid fa-bookmark"></i> Adicionar ao Perfil';
+            } catch (error) {
+                console.error("Erro ao verificar status dos botões:", error);
+            }
+        }
+
+        function bindActions() {
+            // AÇÃO: FAVORITOS
+            document.getElementById('btn-fav').addEventListener('click', async () => {
+                if (!currentItem) return;
+                try {
+                    const result = await Storage.toggleFavorite(currentItem);
+                    if (result.ok) {
+                        showToast(result.msg, 'success');
+                        await updateActionButtons();
+                    } else {
+                        showToast(result.msg || 'Erro ao favoritar.', 'error');
+                    }
+                } catch(e) {
+                    showToast('Erro ao se conectar com o servidor.', 'error');
+                }
+            });
+
+            // AÇÃO: ADICIONAR/REMOVER DO PERFIL
+            document.getElementById('btn-profile').addEventListener('click', async () => {
+                if (!currentItem) return;
+                try {
+                    const result = await Storage.toggleProfileMovie(currentItem);
+                    if (result.ok) {
+                        showToast(result.msg, 'success');
+                        await updateActionButtons();
+                    } else {
+                        showToast(result.msg || 'Erro ao modificar perfil.', 'error');
+                    }
+                } catch(e) {
+                    showToast('Erro ao se conectar com o servidor.', 'error');
+                }
+            });
+
+            document.getElementById('btn-write-review')?.addEventListener('click', () => openReviewModal());
+            document.getElementById('btn-review')?.addEventListener('click', () => openReviewModal());
+        }
+
+        /* ---------- CRÍTICAS ---------- */
+        function bindReviewControls() {
+            document.getElementById('review-rating').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value).toFixed(1);
+                document.getElementById('review-rating-display').textContent = `${val} / 10`;
+            });
+        }
+
+        function formatReviewDate(iso) {
+            try {
+                return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+            } catch {
+                return '';
+            }
+        }
+
+        async function renderReviews() {
+            if (!currentItem) return;
+            const list = document.getElementById('reviews-list');
+            const reviews = await Storage.getMovieReviews(currentItem.id, currentItem.media_type);
+            document.getElementById('reviews-count').textContent = reviews.length;
+
+            if (!reviews.length) {
+                list.innerHTML = '<p class="empty-msg" style="grid-column:1/-1;color:var(--nc-grey);">Nenhuma crítica ainda. Seja o primeiro a comentar!</p>';
+                return;
+            }
+
+            list.innerHTML = reviews.map(r => `
+                <article class="review-card ${r.username === currentUser.username ? 'own' : ''}">
+                    <div class="review-head">
+                        <div class="review-user">
+                            <div class="review-avatar">${esc(r.username.charAt(0).toUpperCase())}</div>
+                            <div>
+                                <strong>${esc(r.username)}</strong>
+                                <span class="review-date"><i class="fa-solid fa-calendar"></i> ${formatReviewDate(r.date)}</span>
+                            </div>
+                        </div>
+                        <span class="review-rating"><i class="fa-solid fa-star"></i> ${Number(r.rating).toFixed(1)}</span>
+                    </div>
+                    <h4>${esc(r.title)}</h4>
+                    <p>${esc(r.text)}</p>
+                    ${r.username === currentUser.username ? `
+                        <div class="review-actions">
+                            <button type="button" class="btn-mini" onclick="openReviewModal('${r.id}')"><i class="fa-solid fa-pen"></i> Editar</button>
+                            <button type="button" class="btn-mini btn-danger" onclick="removeReview('${r.id}')"><i class="fa-solid fa-trash"></i> Excluir</button>
+                        </div>` : ''}
+                </article>
+            `).join('');
+        }
+
+        async function openReviewModal(reviewId) {
+            if (!currentItem) return;
+            document.getElementById('review-id').value = reviewId || '';
+            document.getElementById('review-title').value = '';
+            document.getElementById('review-text').value = '';
+            document.getElementById('review-rating').value = 7.5;
+            document.getElementById('review-rating-display').textContent = '7.5 / 10';
+            document.getElementById('review-modal-title').textContent = reviewId ? 'Editar Crítica' : 'Escrever Crítica';
+
+            if (reviewId) {
+                const reviews = await Storage.getReviews();
+                const review = reviews.find(r => r.id === reviewId);
+                if (review && review.username === currentUser.username) {
+                    document.getElementById('review-title').value = review.title;
+                    document.getElementById('review-text').value = review.text;
+                    document.getElementById('review-rating').value = review.rating;
+                    document.getElementById('review-rating-display').textContent = `${Number(review.rating).toFixed(1)} / 10`;
+                }
+            }
+            document.getElementById('modal-review').style.display = 'flex';
+        }
+
+        function closeReviewModal() {
+            document.getElementById('modal-review').style.display = 'none';
+        }
+
+        let reviewSubmitBusy = false;
+
+        async function submitReview() {
+            if (!currentItem || reviewSubmitBusy) return;
+
+            const title = document.getElementById('review-title').value.trim();
+            const text = document.getElementById('review-text').value.trim();
+            const rating = parseFloat(document.getElementById('review-rating').value);
+            const id = document.getElementById('review-id').value;
+            const submitBtn = document.getElementById('btn-submit-review');
+
+            if (!title || !text) {
+                showToast('Preencha o título e o texto da crítica.', 'error');
+                return;
+            }
+
+            if (Number.isNaN(rating) || rating < 0 || rating > 10) {
+                showToast('A nota deve estar entre 0 e 10.', 'error');
+                return;
+            }
+
+            reviewSubmitBusy = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.7';
+            }
+
+            try {
+                let result;
+                if (id) {
+                    result = await Storage.updateReview(id, title, text, rating);
+                } else {
+                    result = await Storage.addReview(currentItem.id, currentItem.media_type, title, text, rating);
+                }
+
+                showToast(result.msg, result.ok ? 'success' : 'error');
+                if (result.ok) {
+                    closeReviewModal();
+                    await renderReviews();
+                    await renderUserRatings();
+                }
+            } finally {
+                reviewSubmitBusy = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '';
+                }
+            }
+        }
+
+        async function removeReview(reviewId) {
+            if (!confirm('Excluir esta crítica?')) return;
+            const result = await Storage.deleteReview(reviewId);
+            showToast(result.msg, result.ok ? 'success' : 'error');
+            if (result.ok) {
+                await renderReviews();
+                await renderUserRatings();
+            }
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(m => {
+            m.addEventListener('click', (e) => {
+                if (e.target === m) {
+                    if (m.id === 'modal-review') closeReviewModal();
+                    if (m.id === 'modal-lightbox') closeLightbox();
+                    if (m.id === 'modal-all-cast') closeAllCastModal();
+                }
+            });
+        });
+        document.querySelectorAll('.modal-content, .lightbox-content').forEach(c => {
+            c.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil — Note Cine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body class="profile-page">
+
+    <header class="site-header">
+        <div class="header-left">
+            <button type="button" class="nav-back" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+            <a href="index.html" class="brand"><i class="fa-solid fa-clapperboard"></i> Note <em>Cine</em></a>
+        </div>
+        <div class="header-right" id="header-controls">
+            <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Alternar modo claro/escuro"><i class="fa-solid fa-moon"></i></button>
+            <a href="favoritos.html" class="btn-ghost" id="nav-favs-link"><i class="fa-solid fa-bookmark"></i> Favoritos</a>
+            <a href="perfil.html" class="user-btn" id="user-avatar-btn" title="Perfil">U</a>
+            <button type="button" class="logout-btn" onclick="logoutUser()" title="Sair da conta"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+        </div>
+    </header>
+
+    <main class="profile-shell">
+        <!-- ESTADO DE CARREGAMENTO -->
+        <div id="profile-loading-state" class="profile-state-container profile-loading-state" role="status" aria-live="polite">
+            <div class="profile-skeleton" aria-hidden="true"><div class="skeleton-cover"></div><div class="skeleton-identity"></div><div class="skeleton-shelf"><span></span><span></span><span></span></div></div>
+            <h3>Carregando perfil...</h3>
+            <p>Buscando informações, filmes favoritos e críticas do usuário.</p>
+        </div>
+
+        <!-- ESTADO DE ERRO -->
+        <div id="profile-error-state" class="profile-state-container profile-error-state" style="display:none;">
+            <i class="fa-solid fa-triangle-exclamation state-icon"></i>
+            <h3 id="profile-error-title">Não foi possível carregar o perfil</h3>
+            <p id="profile-error-msg">Ocorreu uma falha ao consultar os dados. Verifique a conexão com o servidor.</p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+                <button type="button" class="btn-primary" onclick="loadProfileData()"><i class="fa-solid fa-rotate-right"></i> Tentar Novamente</button>
+                <a href="index.html" class="btn-secondary" style="text-decoration:none;"><i class="fa-solid fa-house"></i> Voltar ao Início</a>
+            </div>
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL DO PERFIL -->
+        <div id="profile-content-wrap" style="display:none;">
+            <!-- HERO DO PERFIL -->
+            <div class="profile-cover" id="profile-hero">
+            <div class="profile-cover-art no-banner" id="profile-banner"></div>
+            <div class="profile-identity">
+                <div class="profile-portrait">
+                    <div class="avatar-effect" id="avatar-effect"></div>
+                    <div class="avatar-frame-wrap" id="avatar-frame-wrap">
+                        <div class="avatar profile-avatar" id="user-avatar">?</div>
+                    </div>
+                </div>
+                <div class="profile-identity-copy">
+                    <div class="profile-name-line">
+                        <h1 id="user-name">Carregando...</h1>
+                        <span class="role-badge" id="user-role">Carregando...</span>
+                    </div>
+                    <p class="profile-handle" id="user-handle"></p><p class="profile-membership" id="user-membership"></p>
+                    <p class="bio" id="user-bio">Ainda não há uma biografia cadastrada.</p>
+                </div>
+                <div class="profile-manage" id="profile-action-buttons">
+                    <button type="button" class="profile-button primary" onclick="openProfileModal()"><i class="fa-solid fa-pen"></i> Editar Perfil</button>
+                    <button type="button" class="profile-button customize" id="btn-decor" style="display:none;" onclick="openDecorModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Decorar Perfil</button>
+                    <a href="admin.html" class="profile-button" id="admin-link" title="Gerenciar contas e permissões" style="display:none;"><i class="fa-solid fa-screwdriver-wrench"></i> Admin</a>
+                </div>
+            </div>
+        <!-- STATS DO PERFIL -->
+        <div class="profile-metrics" id="profile-stats" aria-label="Estatísticas do perfil">
+            <div class="profile-metric">
+                <span class="metric-icon"><i class="fa-solid fa-clapperboard"></i></span>
+                <div class="metric-copy">
+                    <span class="metric-value" id="stat-movies-count">0</span>
+                    <span class="metric-label">Filmes no Perfil</span>
+                </div>
+            </div>
+            <div class="profile-metric">
+                <span class="metric-icon"><i class="fa-solid fa-star"></i></span>
+                <div class="metric-copy">
+                    <span class="metric-value" id="stat-rating-avg">0.0</span>
+                    <span class="metric-label">Média de Notas</span>
+                </div>
+            </div>
+            <div class="profile-metric">
+                <span class="metric-icon"><i class="fa-solid fa-message"></i></span>
+                <div class="metric-copy">
+                    <span class="metric-value" id="stat-reviews-count">0</span>
+                    <span class="metric-label">Críticas Escritas</span>
+                </div>
+            </div>
+            <div class="profile-metric">
+                <span class="metric-icon"><i class="fa-solid fa-calendar-day"></i></span>
+                <div class="metric-copy">
+                    <span class="metric-value" id="stat-joined-date">—</span>
+                    <span class="metric-label">Membro Desde</span>
+                </div>
+            </div>
+            <div class="profile-metric metric-plan">
+                <span class="metric-icon"><i class="fa-solid fa-crown"></i></span>
+                <div class="metric-copy">
+                    <span class="metric-value" id="stat-plan-name">Visitante</span>
+                    <span class="metric-label">Plano Atual</span>
+                </div>
+            </div>
+        </div>
+
+        </div>
+        <!-- UPSALE PARA PLANOS BÁSICOS -->
+        <div class="premium-upsell" id="premium-upsell" style="display:none;">
+            <i class="fa-solid fa-crown"></i>
+            <p>O <strong>plano Cinéfilo</strong> desbloqueia banner personalizado, GIF, molduras de avatar, efeitos especiais e cores exclusivas. <strong>Seja Cinéfilo para liberar a personalização premium!</strong></p>
+        </div>
+
+
+        <nav class="profile-tabs" aria-label="Seções do perfil">
+            <button type="button" class="is-active" data-tab="overview" aria-pressed="true"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Visão geral</button>
+            <button type="button" data-tab="movies" aria-pressed="false">Filmes <span id="tab-movies-count">0</span></button>
+            <button type="button" data-tab="characters" aria-pressed="false">Personagens <span id="tab-characters-count">0</span></button>
+            <button type="button" data-tab="reviews" aria-pressed="false">Críticas <span id="tab-reviews-count">0</span></button>
+            <button type="button" data-tab="favorites" aria-pressed="false"><i class="fa-regular fa-bookmark" aria-hidden="true"></i> Favoritos <span id="tab-favorites-count">0</span></button>
+        </nav>
+        <div class="profile-sections" id="profile-sections" data-view="overview">
+            <section class="profile-section" data-section="movies" aria-labelledby="movies-heading">
+                <div class="profile-section-heading"><div><p class="eyebrow">A seleção de quem assiste</p><h2 id="movies-heading">Filmes em destaque <span id="movies-capacity"></span></h2></div><button class="section-explore" data-show-tab="movies">Ver todos <i class="fa-solid fa-arrow-right"></i></button></div>
+                <div class="profile-film-grid" id="movies-grid"></div>
+            </section>
+            <section class="profile-section" data-section="characters" aria-labelledby="characters-heading">
+                <div class="profile-section-heading"><div><p class="eyebrow">Além dos créditos</p><h2 id="characters-heading">Personagens favoritos</h2></div><button class="section-explore" data-show-tab="characters">Ver todos <i class="fa-solid fa-arrow-right"></i></button></div>
+                <div class="profile-character-grid" id="characters-grid"></div>
+            </section>
+            <section class="profile-section" data-section="reviews" aria-labelledby="reviews-heading">
+                <div class="profile-section-heading"><div><p class="eyebrow">Depois da sessão</p><h2 id="reviews-heading">Críticas e avaliações</h2></div><button class="section-explore" data-show-tab="reviews">Ver todas <i class="fa-solid fa-arrow-right"></i></button></div>
+                <div class="profile-review-grid" id="profile-reviews-list"></div>
+            </section>
+            <section class="profile-section" data-section="favorites" aria-labelledby="favorites-heading" hidden>
+                <div class="profile-section-heading"><div><p class="eyebrow">Para guardar por perto</p><h2 id="favorites-heading">Favoritos</h2></div></div>
+                <div class="profile-film-grid" id="profile-favorites-grid"></div>
+            </section>
+        </div>
+        </div> <!-- Fim de #profile-content-wrap -->
+    </main>
+
+    <!-- MODAL: EDITAR PERFIL BÁSICO -->
+    <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" id="modal-profile">
+        <div class="modal-content">
+            <button type="button" class="btn-close-modal" aria-label="Fechar janela" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="color:var(--nc-white); margin-bottom:20px;">Editar Perfil</h3>
+
+            <div class="form-group">
+                <label for="edit-display-name">Nome de exibição</label><input type="text" id="edit-display-name" placeholder="Como você quer aparecer" maxlength="80">
+            </div><div class="form-group">
+                <label for="edit-username">Nome de usuário</label>
+                <input type="text" id="edit-username" placeholder="Seu nome ou apelido" maxlength="50">
+            </div>
+
+            <div class="edit-avatar-preview-box">
+                <div class="edit-avatar-preview-thumb" id="edit-avatar-preview">?</div>
+                <div>
+                    <strong style="color:var(--nc-white); font-size:13px; display:block;">Foto de Perfil</strong>
+                    <span style="color:var(--nc-grey); font-size:12px;">Selecione uma imagem JPG, PNG ou WEBP</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <input type="file" id="edit-avatar" aria-label="Foto de perfil" accept="image/*" onchange="previewEditAvatar(this)">
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-bio">Sua Biografia</label>
+                <textarea id="edit-bio" rows="4" placeholder="Escreva algo sobre você..."></textarea>
+            </div>
+            <button type="button" class="btn-submit" id="btn-save-profile" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i> <span id="btn-save-profile-text">Salvar Perfil</span></button>
+        </div>
+    </div>
+
+    <!-- MODAL: DECORAR PERFIL (PREMIUM/ADM) -->
+    <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" id="modal-decor">
+        <div class="modal-content decor-modal-content">
+            <button type="button" class="btn-close-modal" aria-label="Fechar janela" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="color:var(--nc-white); margin-bottom:4px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--nc-gold);"></i> Personalização Premium</h3>
+            <p style="color:var(--nc-grey); font-size:12px; margin-bottom:12px;">Seu espaço, sua identidade. Confira a prévia antes de salvar.</p>
+
+            <div class="decor-layout-split">
+                <!-- COLUNA PREVIA -->
+                <div class="decor-preview-column">
+                    <h4 class="decor-section-title">Prévia Ao Vivo</h4>
+                    <div class="premium-preview-card" id="decor-live-card">
+                        <div class="preview-banner" id="preview-live-banner"></div>
+                        <div class="preview-avatar-row">
+                            <div class="preview-avatar-wrap">
+                                <div class="avatar-effect" id="preview-live-effect"></div>
+                                <div class="avatar-frame-wrap" id="preview-live-frame-wrap">
+                                    <div class="avatar profile-avatar" id="preview-live-avatar">?</div>
+                                </div>
+                            </div>
+                            <div class="preview-name-info">
+                                <strong id="preview-live-username">Username</strong>
+                                <span class="preview-live-badge" id="preview-live-role">Plano</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUNA FORMULARIO -->
+                <div class="decor-form-column">
+                    <div class="decor-scroll-container">
+                        <!-- BANNER CARD -->
+                        <div class="decor-editor-card">
+                            <h4 class="editor-card-title"><i class="fa-solid fa-image"></i> Banner do Perfil</h4>
+                            <p class="editor-card-subtitle">Selecione uma Imagem ou GIF animado.</p>
+                            <div class="file-selectors-group">
+                                <div class="form-group-inline">
+                                    <label for="decor-banner" class="btn-file-label"><i class="fa-solid fa-upload"></i> Escolher Imagem/GIF</label>
+                                    <input type="file" id="decor-banner" accept="image/*,image/gif" onchange="previewDecorFile('banner')">
+                                </div>
+                                <span class="file-selected-name" id="banner-file-name">Nenhum arquivo selecionado</span>
+                                <label class="decor-control-label" for="decor-banner-x">Posição horizontal</label><input id="decor-banner-x" type="range" min="0" max="100" value="50" oninput="updateLivePreview()">
+                                <label class="decor-control-label" for="decor-banner-y">Posição vertical</label><input id="decor-banner-y" type="range" min="0" max="100" value="50" oninput="updateLivePreview()">
+                                <label class="decor-control-label" for="decor-banner-fit">Enquadramento</label><select id="decor-banner-fit" onchange="updateLivePreview()"><option value="cover">Preencher banner</option><option value="contain">Mostrar imagem inteira</option></select>
+                            </div>
+                        </div>
+
+                        <!-- AVATAR CARD -->
+                        <div class="decor-editor-card">
+                            <h4 class="editor-card-title"><i class="fa-solid fa-user"></i> Alterar Avatar</h4>
+                            <div class="file-selectors-group">
+                                <div class="form-group-inline">
+                                    <label for="decor-avatar-file" class="btn-file-label"><i class="fa-solid fa-upload"></i> Nova Foto</label>
+                                    <input type="file" id="decor-avatar-file" accept="image/*" onchange="previewDecorFile('avatar')">
+                                </div>
+                                <span class="file-selected-name" id="avatar-file-name">Nenhum arquivo selecionado</span>
+                            </div>
+                        </div>
+
+                        <!-- MOLDURAS CARD -->
+                        <div class="decor-editor-card">
+                            <h4 class="editor-card-title"><i class="fa-solid fa-circle-user"></i> Galeria de Molduras</h4>
+                            <div class="decor-options-grid" id="frame-options">
+                                <button type="button" class="decor-card-option" data-frame="none">Sem moldura</button>
+                                <button type="button" class="decor-card-option" data-frame="gold">👑 Dourada</button>
+                                <button type="button" class="decor-card-option" data-frame="blue">💎 Azul Cristal</button>
+                                <button type="button" class="decor-card-option" data-frame="neon">⚡ Luz Neon</button>
+                                <button type="button" class="decor-card-option" data-frame="rainbow">🌈 Arco-íris</button>
+                            </div>
+                        </div>
+
+                        <!-- EFEITOS CARD -->
+                        <div class="decor-editor-card">
+                            <h4 class="editor-card-title"><i class="fa-solid fa-sparkles"></i> Efeitos Especiais</h4>
+                            <div class="decor-options-grid" id="effect-options">
+                                <button type="button" class="decor-card-option" data-effect="none">Sem efeito</button>
+                                <button type="button" class="decor-card-option" data-effect="glow">✨ Glow</button>
+                                <button type="button" class="decor-card-option" data-effect="neon">⚡ Neon</button>
+                                <button type="button" class="decor-card-option" data-effect="rainbow">🌈 Arco-íris</button>
+                                <button type="button" class="decor-card-option" data-effect="particles">💫 Partículas</button>
+                                <button type="button" class="decor-card-option" data-effect="shine">⭐ Brilho</button>
+                                <button type="button" class="decor-card-option" data-effect="fire">🔥 Fogo</button>
+                                <button type="button" class="decor-card-option" data-effect="ice">❄️ Gelo</button>
+                                <button type="button" class="decor-card-option" data-effect="galaxy">🌌 Galáxia</button>
+                            </div>
+                        </div>
+
+                        <!-- CORES CARD -->
+                        <div class="decor-editor-card">
+                            <h4 class="editor-card-title"><i class="fa-solid fa-palette"></i> Cor de Destaque</h4>
+                            <div class="accent-swatches-premium" id="accent-options"></div>
+                            <label class="decor-control-label" for="decor-background">Atmosfera do perfil</label><select id="decor-background" onchange="updateLivePreview()"><option value="midnight">Meia-noite</option><option value="slate">Grafite</option><option value="aurora">Aurora suave</option></select>
+                        </div>
+                    </div>
+
+                    <!-- CONTROL BUTTONS -->
+                    <div class="decor-footer-actions">
+                        <button type="button" class="btn-submit btn-save-decor-premium" id="btn-save-decor" onclick="saveDecor()">
+                            <i class="fa-solid fa-floppy-disk"></i> <span id="btn-save-decor-text">Salvar Decoração</span>
+                        </button>
+                        <button type="button" class="btn-secondary" style="justify-content:center;" onclick="removeDecor()">
+                            <i class="fa-solid fa-broom"></i> Remover
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADICIONAR PERSONAGEM -->
+    <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" id="modal-character">
+        <div class="modal-content">
+            <button type="button" class="btn-close-modal" aria-label="Fechar janela" onclick="closeModals()"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="color:var(--nc-white); margin-bottom:20px;" id="char-modal-title">Adicionar Personagem</h3>
+            
+            <div class="form-group">
+                <label for="char-image">Foto do Personagem</label>
+                <input type="file" id="char-image" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label for="char-name">Nome do Personagem</label>
+                <input type="text" id="char-name" maxlength="100" placeholder="Ex: Batman">
+            </div>
+            <div class="form-group">
+                <label for="char-reason">Obra de Origem / Motivo</label>
+                <textarea id="char-reason" maxlength="100" rows="3" placeholder="Ex: Filme The Batman (2022)..."></textarea>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="btn-submit" onclick="saveCharacter()">Salvar personagem</button>
+                <button type="button" class="btn-secondary btn-danger-action" id="btn-delete-char" style="display:none;" onclick="deleteCharacter()">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-notification" role="status"></div>
+
+    <script src="js/plans.js"></script>
+    <script src="js/config.local.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

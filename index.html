@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Note Cine — filmes, séries e animes em um catálogo moderno.">
+    <title>Note Cine — Filmes & Séries</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="theme.css?v=20261202-favorites">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-left">
+            <a href="index.html" class="brand"><i class="fa-solid fa-clapperboard"></i> Note <em>Cine</em></a>
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="index.html" class="active">Início</a></li>
+                    <li><a href="favoritos.html">Favoritos</a></li>
+                    <li><a href="perfil.html">Meu Perfil</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="header-right">
+            <button type="button" class="btn-ghost" id="search-toggle-btn" title="Pesquisar">
+                <i class="fa-solid fa-magnifying-glass" style="font-size: 18px;"></i>
+            </button>
+            <div class="user-controls">
+                <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Alternar modo claro/escuro"><i class="fa-solid fa-moon"></i></button>
+                <a href="perfil.html" class="user-btn" id="user-avatar-btn" title="Meu perfil">U</a>
+                <button type="button" class="logout-btn" onclick="logoutUser()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÁREA DE PESQUISA E DESCOBERTA ESTILO NETFLIX -->
+    <section id="search-view" class="search-view-container" style="display: none;">
+        <div class="search-view-header">
+            <button type="button" class="search-back-btn" id="search-close-btn" aria-label="Voltar para o início">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar</span>
+            </button>
+            <div class="search-view-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-input-icon"></i>
+                <input type="search" id="search-input" placeholder="Busque filmes, séries, animes e pessoas..." autocomplete="off">
+                <button type="button" id="search-clear-btn" class="search-clear-btn" style="display: none;" aria-label="Limpar pesquisa">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="search-view-content">
+            <!-- Resultados da Pesquisa Ativa -->
+            <div id="search-results-container" style="display: none;">
+                <div id="search-results-grid" class="movie-grid"></div>
+            </div>
+
+            <!-- Seção de Descoberta / Exploração (Quando o input está vazio) -->
+            <div id="search-discovery-section" class="search-discovery-container">
+                <!-- Pesquisas Populares (Chips Interativos) -->
+                <div class="search-popular-wrapper">
+                    <h3 class="search-popular-title"><i class="fa-solid fa-fire-flame-curved"></i> Pesquisas populares</h3>
+                    <div id="search-popular-chips" class="search-popular-chips"></div>
+                </div>
+
+                <!-- Carrosséis de Descoberta -->
+                <div id="search-discovery-carousels" class="search-discovery-carousels">
+                    <div class="search-discovery-loading">
+                        <div class="spinner"></div>
+                        <p>Carregando sugestões e destaques...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="main-content-wrapper">
+        <section class="hero-banner" id="hero-banner">
+            <div class="hero-content">
+                <span class="hero-badge">Destaque</span>
+                <h1 class="hero-title" id="hero-title">Carregando…</h1>
+                <p class="hero-desc" id="hero-desc">Preparando recomendações para você.</p>
+                <div class="hero-btns">
+                    <button type="button" class="btn-primary" id="btn-hero-play"><i class="fa-solid fa-play"></i> Ver detalhes</button>
+                    <button type="button" class="btn-secondary" id="btn-hero-info"><i class="fa-solid fa-circle-info"></i> Saiba mais</button>
+                </div>
+            </div>
+        </section>
+
+    <main class="page-container">
+        <div id="catalog-sections"></div>
+    </main>
+    </div> <!-- Fechar main-content-wrapper -->
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Note Cine — Todos os direitos reservados. Dados fornecidos por TMDB.</p>
+    </footer>
+
+    <div id="toast-notification" role="status" aria-live="polite"></div>
+
+    <script src="js/plans.js"></script>
+    <script src="js/config.local.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/storage.js?v=20261202-favorites"></script>
+    <script src="js/components.js?v=20261202-favorites"></script>
+    <script src="js/carousel.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/app.js?v=20261202-favorites"></script>
+
+    <script>
+        // Inicializa o botão de alternar tema
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            
+            if (themeToggleBtn) {
+                // Atualiza o ícone baseado no tema atual
+                function updateThemeIcon() {
+                    const currentTheme = ThemeManager.getEffectiveTheme();
+                    const icon = themeToggleBtn.querySelector('i');
+                    
+                    if (currentTheme === 'dark') {
+                        icon.className = 'fa-solid fa-moon';
+                    } else {
+                        icon.className = 'fa-solid fa-sun';
+                    }
+                }
+
+                // Atualiza ícone ao clicar
+                themeToggleBtn.addEventListener('click', () => {
+                    ThemeManager.toggleTheme();
+                    updateThemeIcon();
+                });
+
+                // Atualiza ícone quando o tema muda programaticamente
+                window.addEventListener('themechange', updateThemeIcon);
+
+                // Inicializa o ícone
+                updateThemeIcon();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /2025/projeto-final/
+
+    # Se acessar a raiz sem arquivo, carrega index.php (que já protege com login)
+    DirectoryIndex index.php login.html
+
+    # Protege páginas HTML internas redirecionando para page_guard.php (validação backend em PHP)
+    RewriteRule ^(index|favoritos|filme|perfil|ator|admin)\.html$ page_guard.php?page=$1 [L,QSA]
+</IfModule>
